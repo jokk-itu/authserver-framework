@@ -6,7 +6,6 @@ using AuthServer.Core;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authentication;
 public class ClientLogoutServiceTest : BaseUnitTest

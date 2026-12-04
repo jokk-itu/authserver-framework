@@ -3,7 +3,6 @@ using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.GrantManagement;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.GrantManagement;
 

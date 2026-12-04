@@ -15,7 +15,6 @@ using AuthServer.TokenByGrant.TokenExchangeGrant.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenByGrant.TokenExchangeGrant;
 public class TokenExchangeRequestValidatorTest : BaseUnitTest

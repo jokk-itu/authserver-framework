@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Text.Json;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 

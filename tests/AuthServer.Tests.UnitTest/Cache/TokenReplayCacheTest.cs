@@ -3,7 +3,6 @@ using AuthServer.Tests.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Cache;
 

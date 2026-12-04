@@ -5,7 +5,6 @@ using AuthServer.Repositories.Abstractions;
 using AuthServer.Repositories.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Repositories;
 

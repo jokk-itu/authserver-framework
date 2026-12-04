@@ -7,7 +7,6 @@ using AuthServer.Tests.Core;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 

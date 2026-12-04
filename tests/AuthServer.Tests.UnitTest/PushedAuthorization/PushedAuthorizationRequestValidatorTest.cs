@@ -8,11 +8,9 @@ using AuthServer.Enums;
 using AuthServer.Helpers;
 using AuthServer.PushedAuthorization;
 using AuthServer.Tests.Core;
-using AuthServer.Tests.UnitTest.TokenBuilders;
 using AuthServer.TokenDecoders;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit.Abstractions;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
 
 namespace AuthServer.Tests.UnitTest.PushedAuthorization;

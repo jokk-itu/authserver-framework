@@ -6,7 +6,6 @@ using AuthServer.Extensions;
 using AuthServer.GrantManagement;
 using AuthServer.GrantManagement.Query;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.GrantManagement;
 

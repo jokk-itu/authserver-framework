@@ -7,7 +7,6 @@ using System.Text;
 using System.Text.Json;
 using System.Web;
 using AuthServer.EndSession;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.EndSession;
 

@@ -2,7 +2,6 @@
 using AuthServer.Helpers;
 using AuthServer.Repositories.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Repositories;
 

@@ -10,7 +10,6 @@ using AuthServer.Authorization.Models;
 using AuthServer.Helpers;
 using AuthServer.Tests.Core;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authentication;
 

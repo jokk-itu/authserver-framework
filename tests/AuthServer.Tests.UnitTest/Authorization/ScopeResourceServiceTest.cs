@@ -4,7 +4,6 @@ using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authorization;
 
