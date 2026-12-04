@@ -80,7 +80,7 @@ public abstract class BaseUnitTest
                 [LevelOfAssuranceLow, LevelOfAssuranceSubstantial, LevelOfAssuranceStrict];
 
             var supportedSigningAlgorithms = new[] { JwsAlgConstants.RsaSsaPssSha256, JwsAlgConstants.EcdsaSha256 };
-            var supportedEncryptionAlgorithms = new[] { JweAlgConstants.RsaOAEP, JweAlgConstants.EcdhEsA128KW };
+            var supportedEncryptionAlgorithms = new[] { JweAlgConstants.RsaOAEP, JweAlgConstants.RsaPKCS1, JweAlgConstants.EcdhEsA128KW };
             var supportedEncryptionEncoding = new[] { JweEncConstants.Aes128CbcHmacSha256 };
 
             options.IntrospectionEndpointAuthSigningAlgValuesSupported = supportedSigningAlgorithms;
