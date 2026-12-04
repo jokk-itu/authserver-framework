@@ -9,7 +9,6 @@ using AuthServer.Helpers;
 using AuthServer.Tests.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.DeviceAuthorization;
 public class DeviceAuthorizationRequestProcessorTest : BaseUnitTest

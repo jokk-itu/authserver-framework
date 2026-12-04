@@ -9,7 +9,6 @@ using AuthServer.TokenByGrant;
 using AuthServer.TokenByGrant.TokenRefreshTokenGrant;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenByGrant.TokenRefreshTokenGrant;
 

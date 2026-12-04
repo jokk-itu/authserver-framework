@@ -1,6 +1,5 @@
 ﻿using AuthServer.Authentication.Abstractions;
 using AuthServer.Constants;
-using AuthServer.Core.Abstractions;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Extensions;
@@ -13,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenBuilders;
 

@@ -4,7 +4,6 @@ using AuthServer.Tests.Core;
 using AuthServer.UserInterface.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.UserInterface;
 

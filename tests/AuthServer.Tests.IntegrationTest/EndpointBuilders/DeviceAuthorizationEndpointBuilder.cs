@@ -13,7 +13,6 @@ using System.Text.Json;
 using System.Web;
 using AuthServer.Core;
 using AuthServer.DeviceAuthorization;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest.EndpointBuilders;
 public class DeviceAuthorizationEndpointBuilder : EndpointBuilder<DeviceAuthorizationEndpointBuilder>

@@ -2,7 +2,6 @@
 using AuthServer.Tests.Core;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 

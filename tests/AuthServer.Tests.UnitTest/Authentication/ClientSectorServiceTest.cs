@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using System.Net;
 using System.Text.Json;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authentication;
 public class ClientSectorServiceTest : BaseUnitTest

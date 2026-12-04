@@ -5,7 +5,6 @@ using AuthServer.Enums;
 using AuthServer.PushedAuthorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.PushedAuthorization;
 
