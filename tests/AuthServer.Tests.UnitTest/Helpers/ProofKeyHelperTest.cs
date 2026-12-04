@@ -2,7 +2,6 @@
 using AuthServer.Constants;
 using AuthServer.Helpers;
 using AuthServer.Tests.Core;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Helpers;
 public class ProofKeyHelperTest : BaseUnitTest

@@ -11,7 +11,6 @@ using AuthServer.Tests.Core;
 using AuthServer.TokenDecoders;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.DeviceAuthorization;
 

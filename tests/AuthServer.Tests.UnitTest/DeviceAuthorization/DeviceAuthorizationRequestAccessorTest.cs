@@ -9,7 +9,6 @@ using AuthServer.TokenDecoders;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.DeviceAuthorization;
 

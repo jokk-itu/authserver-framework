@@ -3,7 +3,6 @@ using AuthServer.Authentication.Models;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authentication;
 public class ClientIdAuthenticationTest(ITestOutputHelper outputHelper) : BaseUnitTest(outputHelper)

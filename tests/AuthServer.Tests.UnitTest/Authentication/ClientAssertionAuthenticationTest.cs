@@ -9,7 +9,6 @@ using AuthServer.TokenDecoders.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Moq;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authentication;
 

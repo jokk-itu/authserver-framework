@@ -5,7 +5,6 @@ using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Register;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 public class PostRegisterTest : BaseIntegrationTest

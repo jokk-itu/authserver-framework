@@ -8,7 +8,6 @@ using System.Text;
 using AuthServer.Authentication.Models;
 using AuthServer.Enums;
 using AuthServer.TokenDecoders;
-using Xunit.Abstractions;
 using AuthServer.PushedAuthorization;
 
 namespace AuthServer.Tests.UnitTest.PushedAuthorization;
