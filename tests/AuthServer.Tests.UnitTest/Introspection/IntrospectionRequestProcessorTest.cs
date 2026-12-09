@@ -254,9 +254,9 @@ public class IntrospectionRequestProcessorTest : BaseUnitTest
 
         Assert.NotNull(introspectionResponse.AuthorizationDetails);
         Assert.Single(introspectionResponse.AuthorizationDetails);
-        var authorizationDetail = introspectionResponse.AuthorizationDetails.Single().Deserialize<DefaultAuthorizationDetailDto>();
-        Assert.NotNull(authorizationDetail);
-        Assert.Equal(AuthorizationDetailTypeConstants.OpenId, authorizationDetail.Type);
+        var type = introspectionResponse.AuthorizationDetails.Single().GetProperty("type").GetString();
+        Assert.NotNull(type);
+        Assert.Equal(AuthorizationDetailTypeConstants.OpenId, type);
     }
 
     [Fact]

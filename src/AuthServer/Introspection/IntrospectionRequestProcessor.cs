@@ -134,9 +134,10 @@ internal class IntrospectionRequestProcessor : IRequestProcessor<IntrospectionVa
     private static Func<JsonElement, bool> IsAuthorized(string? clientUri, IReadOnlyCollection<string> authorizationDetailTypes)
         => x =>
         {
-            var authorizationDetailDto = x.Deserialize<DefaultAuthorizationDetailDto>()!;
-            var isClientAuthorizedForAuthorizationDetailType = authorizationDetailTypes.Contains(authorizationDetailDto.Type);
-            var isClientAuthorizationForAuthorizationDetailLocation = authorizationDetailDto.Locations.Count == 0 || authorizationDetailDto.Locations.Contains(clientUri);
+            var type = x.GetProperty("type").GetString();
+            var locations = x.GetProperty("locations").EnumerateArray().Select(y => y.GetString()).ToList();
+            var isClientAuthorizedForAuthorizationDetailType = authorizationDetailTypes.Contains(type);
+            var isClientAuthorizationForAuthorizationDetailLocation = locations.Count == 0 || locations.Contains(clientUri);
             return isClientAuthorizedForAuthorizationDetailType && isClientAuthorizationForAuthorizationDetailLocation;
         };
 
