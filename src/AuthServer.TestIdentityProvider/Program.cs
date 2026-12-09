@@ -44,7 +44,7 @@ builder.Services
                 JwsAlgConstants.RsaSsaPssSha256, JwsAlgConstants.RsaSsaPssSha384, JwsAlgConstants.RsaSsaPssSha512];
 
         ICollection<string> encryptionAlgorithms =
-            [JweAlgConstants.EcdhEsA128KW, JweAlgConstants.EcdhEsA192KW, JweAlgConstants.EcdhEsA256KW, JweAlgConstants.RsaOAEP];
+            [JweAlgConstants.EcdhEsA128KW, JweAlgConstants.EcdhEsA192KW, JweAlgConstants.EcdhEsA256KW, JweAlgConstants.RsaPKCS1];
 
         ICollection<string> encoderAlgorithms =
             [JweEncConstants.Aes128CbcHmacSha256, JweEncConstants.Aes192CbcHmacSha384, JweEncConstants.Aes256CbcHmacSha512];
@@ -77,7 +77,7 @@ builder.Services
             new EncryptionKey(SecurityKeyHelper.EcdhEs128, EncryptionAlg.EcdhEsA128KW),
             new EncryptionKey(SecurityKeyHelper.EcdhEs192, EncryptionAlg.EcdhEsA192KW),
             new EncryptionKey(SecurityKeyHelper.EcdhEs256, EncryptionAlg.EcdhEsA256KW),
-            new EncryptionKey(SecurityKeyHelper.RsaOAep, EncryptionAlg.RsaOAEP),
+            new EncryptionKey(SecurityKeyHelper.RsaPkcs1, EncryptionAlg.RsaPKCS1),
         ];
         options.SigningKeys =
         [
