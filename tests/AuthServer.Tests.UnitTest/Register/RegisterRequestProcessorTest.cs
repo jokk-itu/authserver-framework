@@ -8,7 +8,6 @@ using AuthServer.Register;
 using AuthServer.Tests.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Register;
 

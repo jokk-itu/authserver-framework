@@ -8,7 +8,6 @@ using AuthServer.TokenDecoders;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 public class ClientCredentialsIntegrationTest : BaseIntegrationTest

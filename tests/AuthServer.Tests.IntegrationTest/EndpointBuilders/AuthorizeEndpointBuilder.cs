@@ -9,7 +9,6 @@ using System.Text;
 using System.Text.Json;
 using AuthServer.Helpers;
 using Microsoft.AspNetCore.Http.Extensions;
-using Xunit.Abstractions;
 using AuthServer.Constants;
 using System.Web;
 using AuthServer.Endpoints.Abstractions;

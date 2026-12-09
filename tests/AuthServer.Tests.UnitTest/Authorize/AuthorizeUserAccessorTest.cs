@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Text.Json;
 using System.Web;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authorize;
 

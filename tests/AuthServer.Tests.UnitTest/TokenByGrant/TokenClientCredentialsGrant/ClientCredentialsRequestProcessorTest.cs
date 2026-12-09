@@ -6,7 +6,6 @@ using AuthServer.Helpers;
 using AuthServer.TokenByGrant;
 using AuthServer.TokenByGrant.TokenClientCredentialsGrant;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenByGrant.TokenClientCredentialsGrant;
 public class ClientCredentialsRequestProcessorTest : BaseUnitTest

@@ -5,7 +5,6 @@ using AuthServer.Core;
 using AuthServer.Endpoints.Responses;
 using AuthServer.Helpers;
 using AuthServer.TokenDecoders;
-using Xunit.Abstractions;
 using AuthServer.Enums;
 using System.Net.Http.Headers;
 using System.Text;

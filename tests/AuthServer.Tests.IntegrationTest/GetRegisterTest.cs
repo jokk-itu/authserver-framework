@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using AuthServer.Constants;
 using AuthServer.Register;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
 public class GetRegisterTest : BaseIntegrationTest

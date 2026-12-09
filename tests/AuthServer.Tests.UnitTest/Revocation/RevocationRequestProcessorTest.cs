@@ -7,7 +7,6 @@ using AuthServer.Revocation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Revocation;
 public class RevocationRequestProcessorTest : BaseUnitTest

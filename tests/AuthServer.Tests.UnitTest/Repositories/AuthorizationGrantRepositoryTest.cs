@@ -5,7 +5,6 @@ using AuthServer.Helpers;
 using AuthServer.Repositories.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Repositories;
 public class AuthorizationGrantRepositoryTest : BaseUnitTest

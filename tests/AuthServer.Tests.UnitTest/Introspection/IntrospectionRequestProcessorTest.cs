@@ -8,7 +8,6 @@ using AuthServer.Introspection;
 using AuthServer.Tests.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Introspection;
 public class IntrospectionRequestProcessorTest : BaseUnitTest

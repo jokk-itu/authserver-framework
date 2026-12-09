@@ -10,7 +10,6 @@ using AuthServer.Userinfo;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Moq;
-using Xunit.Abstractions;
 using Claim = System.Security.Claims.Claim;
 
 namespace AuthServer.Tests.UnitTest.Userinfo;

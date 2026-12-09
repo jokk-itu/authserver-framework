@@ -8,7 +8,6 @@ using AuthServer.TokenDecoders;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.Authorization;
 public class DPoPServiceTest : BaseUnitTest
