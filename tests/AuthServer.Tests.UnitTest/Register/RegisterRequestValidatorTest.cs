@@ -301,6 +301,28 @@ public class RegisterRequestValidatorTest : BaseUnitTest
     }
 
     [Fact]
+    public async Task Validate_InvalidAuthorizationDetailsTypes_ExpectInvalidAuthorizationDetailsTypes()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<RegisterRequest, RegisterValidatedRequest>>();
+
+        var request = new RegisterRequest
+        {
+            Method = HttpMethod.Post,
+            ClientName = "web-app",
+            AuthorizationDetailsTypes = ["invalid_authorization_details_type"]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(RegisterError.InvalidAuthorizationDetailsTypes, processResult);
+    }
+
+    [Fact]
     public async Task Validate_InvalidResponseType_ExpectInvalidResponseTypes()
     {
         // Arrange
@@ -1664,6 +1686,7 @@ public class RegisterRequestValidatorTest : BaseUnitTest
             ResponseTypes = [ResponseTypeConstants.Code],
             PostLogoutRedirectUris = ["https://webapp.authserver.dk/post-logout-callback"],
             Scope = [ScopeConstants.OpenId, ScopeConstants.UserInfo, ScopeConstants.OfflineAccess],
+            AuthorizationDetailsTypes = [AuthorizationDetailTypeConstants.OpenId],
             ClientUri = "https://webapp.authserver.dk",
             PolicyUri = "https://webapp.authserver.dk/policy",
             LogoUri = "https://webapp.authserver.dk/logo",
@@ -1716,6 +1739,7 @@ public class RegisterRequestValidatorTest : BaseUnitTest
         Assert.Equal(request.ResponseTypes, validatedRequest.Value!.ResponseTypes);
         Assert.Equal(request.PostLogoutRedirectUris, validatedRequest.Value!.PostLogoutRedirectUris);
         Assert.Equal(request.Scope, validatedRequest.Value!.Scope);
+        Assert.Equal(request.AuthorizationDetailsTypes, validatedRequest.Value!.AuthorizationDetailsTypes);
         Assert.Equal(request.ClientUri, validatedRequest.Value!.ClientUri);
         Assert.Equal(request.PolicyUri, validatedRequest.Value!.PolicyUri);
         Assert.Equal(request.LogoUri, validatedRequest.Value!.LogoUri);
