@@ -206,13 +206,7 @@ public class IntrospectionRequestProcessorTest : BaseUnitTest
         {
             SubjectActor = Guid.NewGuid().ToString(),
             SubjectMayAct = Guid.NewGuid().ToString(),
-            AuthorizationDetails = JsonSerializer.Serialize(new List<DefaultAuthorizationDetailDto>
-            {
-                new()
-                {
-                    Type = AuthorizationDetailTypeConstants.OpenId
-                }
-            })
+            AuthorizationDetails = @"[{""type"": ""openid"", ""locations"": []}]"
         };
         await AddEntity(token);
 
