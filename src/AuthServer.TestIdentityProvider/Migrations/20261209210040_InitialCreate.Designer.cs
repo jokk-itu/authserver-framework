@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AuthServer.TestIdentityProvider.Migrations
 {
     [DbContext(typeof(AuthorizationDbContext))]
-    [Migration("20261209201802_AddAuthorizationDetailTypeConsent")]
-    partial class AddAuthorizationDetailTypeConsent
+    [Migration("20261209210040_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1347,6 +1347,12 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 {
                     b.HasBaseType("AuthServer.Entities.ClientToken");
 
+                    b.Property<string>("AuthorizationDetails")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnName("AuthorizationDetails");
+
                     b.HasDiscriminator().HasValue(1);
                 });
 
@@ -1360,6 +1366,12 @@ namespace AuthServer.TestIdentityProvider.Migrations
             modelBuilder.Entity("AuthServer.Entities.GrantAccessToken", b =>
                 {
                     b.HasBaseType("AuthServer.Entities.GrantToken");
+
+                    b.Property<string>("AuthorizationDetails")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnName("AuthorizationDetails");
 
                     b.HasDiscriminator().HasValue(2);
                 });
