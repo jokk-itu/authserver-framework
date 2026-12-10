@@ -54,6 +54,9 @@ public class GrantAccessTokenBuilderTest(ITestOutputHelper outputHelper) : BaseU
     [InlineData(SigningAlg.EcdsaSha256)]
     [InlineData(SigningAlg.EcdsaSha384)]
     [InlineData(SigningAlg.EcdsaSha512)]
+    [InlineData(SigningAlg.MlDsa44)]
+    [InlineData(SigningAlg.MlDsa65)]
+    [InlineData(SigningAlg.MlDsa87)]
     public async Task BuildToken_StructuredToken_ExpectJwt(SigningAlg signingAlg)
     {
         // Arrange

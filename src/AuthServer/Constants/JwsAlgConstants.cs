@@ -1,7 +1,7 @@
 ﻿namespace AuthServer.Constants;
 
 /// <summary>
-///  https://datatracker.ietf.org/doc/html/rfc7518#section-3
+///  https://www.iana.org/assignments/jose
 /// </summary>
 public static class JwsAlgConstants
 {
@@ -17,9 +17,13 @@ public static class JwsAlgConstants
     public const string RsaSsaPssSha384 = "PS384";
     public const string RsaSsaPssSha512 = "PS512";
 
+    public const string MlDsa44 = "ML-DSA-44";
+    public const string MlDsa65 = "ML-DSA-65";
+    public const string MlDsa87 = "ML-DSA-87";
+
     public static readonly string[] AlgValues =
     [
         EcdsaSha256, EcdsaSha384, EcdsaSha512, RsaSha256, RsaSha384, RsaSha512, RsaSsaPssSha256, RsaSsaPssSha384,
-        RsaSsaPssSha512
+        RsaSsaPssSha512, MlDsa44, MlDsa65, MlDsa87
     ];
 }
