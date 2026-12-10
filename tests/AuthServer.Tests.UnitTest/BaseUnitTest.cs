@@ -25,12 +25,12 @@ public abstract class BaseUnitTest
     private readonly SqliteConnection _connection;
     internal AuthorizationDbContext IdentityContext = null!;
 
-    private readonly RsaSecurityKey RsaSecurityKey = new RsaSecurityKey(RSA.Create(3072))
+    private readonly RsaSecurityKey RsaSecurityKey = new(RSA.Create(3072))
     {
         KeyId = Guid.NewGuid().ToString()
     };
 
-    private readonly ECDsaSecurityKey ECDsaSecurityKey = new ECDsaSecurityKey(ECDsa.Create())
+    private readonly ECDsaSecurityKey ECDsaSecurityKey = new(ECDsa.Create())
     {
         KeyId = Guid.NewGuid().ToString()
     };
@@ -81,7 +81,7 @@ public abstract class BaseUnitTest
             options.AcrValuesSupported =
                 [LevelOfAssuranceLow, LevelOfAssuranceSubstantial, LevelOfAssuranceStrict];
 
-            var supportedSigningAlgorithms = new[] { JwsAlgConstants.RsaSha256, JwsAlgConstants.EcdsaSha256 };
+            var supportedSigningAlgorithms = new[] { JwsAlgConstants.RsaSha256, JwsAlgConstants.EcdsaSha256, JwsAlgConstants.MlDsa44 };
             var supportedEncryptionAlgorithms = new[] { JweAlgConstants.RsaPKCS1, JweAlgConstants.EcdhEsA128KW };
             var supportedEncryptionEncoding = new[] { JweEncConstants.Aes128CbcHmacSha256 };
 
@@ -118,6 +118,9 @@ public abstract class BaseUnitTest
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha256),
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha384),
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha512),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa44), SigningAlg.MlDsa44),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa65), SigningAlg.MlDsa65),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa87), SigningAlg.MlDsa87),
             ];
 
             options.EncryptionKeys =
@@ -213,6 +216,8 @@ public abstract class BaseUnitTest
 
         return serviceProvider;
     }
+
+    private MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm));
 
     private async Task CreateAuthenticationContextReferences()
     {

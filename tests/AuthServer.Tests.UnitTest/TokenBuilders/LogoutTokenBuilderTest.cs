@@ -29,6 +29,9 @@ public class LogoutTokenBuilderTest(ITestOutputHelper outputHelper) : BaseUnitTe
     [InlineData(SigningAlg.EcdsaSha256)]
     [InlineData(SigningAlg.EcdsaSha384)]
     [InlineData(SigningAlg.EcdsaSha512)]
+    [InlineData(SigningAlg.MlDsa44)]
+    [InlineData(SigningAlg.MlDsa65)]
+    [InlineData(SigningAlg.MlDsa87)]
     public async Task BuildToken_NoRegisteredEncryption_IsOnlySignedToken(SigningAlg signingAlg)
     {
         // Arrange

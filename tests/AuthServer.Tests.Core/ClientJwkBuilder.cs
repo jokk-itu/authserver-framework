@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AuthServer.Extensions;
+using AuthServer.Helpers;
 
 namespace AuthServer.Tests.Core;
 public static class ClientJwkBuilder
@@ -15,6 +16,7 @@ public static class ClientJwkBuilder
             SigningAlg.RsaSha256 or SigningAlg.RsaSha384 or SigningAlg.RsaSha512 => GetRsaSignatureKeys(signingAlg),
             SigningAlg.RsaSsaPssSha256 or SigningAlg.RsaSsaPssSha384 or SigningAlg.RsaSsaPssSha512 => GetRsaSignatureKeys(signingAlg),
             SigningAlg.EcdsaSha256 or SigningAlg.EcdsaSha384 or SigningAlg.EcdsaSha512 => GetEcdsaKeys(signingAlg),
+            SigningAlg.MlDsa44 or SigningAlg.MlDsa65 or SigningAlg.MlDsa87 => GetMlDsaKeys(signingAlg),
             _ => throw new SwitchExpressionException(signingAlg)
         };
 
@@ -76,6 +78,17 @@ public static class ClientJwkBuilder
         return new ClientKeys(publicKey, privateKey);
     }
 
+    private static ClientKeys GetMlDsaKeys(SigningAlg signingAlg)
+    {
+        var signingKeyId = Guid.NewGuid().ToString();
+        var mlDsaAlgorithm = TokenHelper.GetMlDsaAlgorithm(signingAlg.GetDescription());
+        var mlDsa = MLDsa.GenerateKey(mlDsaAlgorithm);
+
+        var privateKey = GetMlDsaSigningKey(mlDsa, signingKeyId, signingAlg);
+        var publicKey = GetMlDsaSigningKey(MLDsa.ImportMLDsaPublicKey(mlDsaAlgorithm, mlDsa.ExportMLDsaPublicKey()), signingKeyId, signingAlg);
+        return new ClientKeys(publicKey, privateKey);
+    }
+
     private static JsonWebKey GetRsaSigningKey(RSA rsa, string keyId, SigningAlg signingAlg, bool exportPrivateKey)
     {
         var signingKey = new RsaSecurityKey(rsa.ExportParameters(exportPrivateKey));
@@ -116,6 +129,16 @@ public static class ClientJwkBuilder
         encryptionJwk.Alg = encryptionAlg.GetDescription();
         encryptionJwk.KeyId = keyId;
         return encryptionJwk;
+    }
+
+    private static JsonWebKey GetMlDsaSigningKey(MLDsa mlDsa, string keyId, SigningAlg signingAlg)
+    {
+        var signingKey = new MlDsaSecurityKey(mlDsa);
+        var signingJwk = JsonWebKeyConverter.ConvertFromMlDsaSecurityKey(signingKey);
+        signingJwk.Use = JsonWebKeyUseNames.Sig;
+        signingJwk.Alg = signingAlg.GetDescription();
+        signingJwk.KeyId = keyId;
+        return signingJwk;
     }
 
     public sealed record ClientJwks(string PublicJwks, string PrivateJwks);
