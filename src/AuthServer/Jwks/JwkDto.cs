@@ -49,4 +49,8 @@ internal class JwkDto
     [JsonPropertyName("y")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Y { get; set; }
+
+    [JsonPropertyName("pub")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Pub { get; set; }
 }
