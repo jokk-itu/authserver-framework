@@ -89,7 +89,10 @@ builder.Services
             new SigningKey(SecurityKeyHelper.CertificateRsa512, SigningAlg.RsaSha512),
             new SigningKey(SecurityKeyHelper.RsaSsaPss256, SigningAlg.RsaSsaPssSha256),
             new SigningKey(SecurityKeyHelper.RsaSsaPss384, SigningAlg.RsaSsaPssSha384),
-            new SigningKey(SecurityKeyHelper.RsaSsaPss512, SigningAlg.RsaSsaPssSha512)
+            new SigningKey(SecurityKeyHelper.RsaSsaPss512, SigningAlg.RsaSsaPssSha512),
+            new SigningKey(SecurityKeyHelper.MlDsa44, SigningAlg.MlDsa44),
+            new SigningKey(SecurityKeyHelper.MlDsa65, SigningAlg.MlDsa65),
+            new SigningKey(SecurityKeyHelper.MlDsa87, SigningAlg.MlDsa87),
         ];
 
         options.GetTokenSigningKey =

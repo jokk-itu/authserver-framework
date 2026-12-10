@@ -28,6 +28,10 @@ public static class SecurityKeyHelper
     public static readonly RsaSecurityKey RsaSsaPss384 = GetRsaSecurityKey();
     public static readonly RsaSecurityKey RsaSsaPss512 = GetRsaSecurityKey();
 
+    public static readonly MlDsaSecurityKey MlDsa44 = GetMlDsaSecurityKey(MLDsaAlgorithm.MLDsa44);
+    public static readonly MlDsaSecurityKey MlDsa65 = GetMlDsaSecurityKey(MLDsaAlgorithm.MLDsa65);
+    public static readonly MlDsaSecurityKey MlDsa87 = GetMlDsaSecurityKey(MLDsaAlgorithm.MLDsa87);
+
     private static X509SecurityKey GetCertificate(HashAlgorithmName hashAlgorithmName)
     {
         var request = new CertificateRequest("cn=authserver", _rsa, hashAlgorithmName, RSASignaturePadding.Pkcs1);
@@ -37,4 +41,5 @@ public static class SecurityKeyHelper
 
     private static ECDsaSecurityKey GetECDsaSecurityKey() => new (_ecdsa) { KeyId = Guid.NewGuid().ToString() };
     private static RsaSecurityKey GetRsaSecurityKey() => new (_rsa){ KeyId = Guid.NewGuid().ToString() };
+    private static MlDsaSecurityKey GetMlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm)) { KeyId = Guid.NewGuid().ToString() };
 }
