@@ -133,6 +133,7 @@ builder.Services
     .Configure(options =>
     {
         options.ClockSkew = TimeSpan.FromSeconds(10);
+        options.ClientTokenLifetimeWindow = TimeSpan.FromSeconds(60);
     });
 
 builder.Services.AddSingleton<IDistributedCache, InMemoryCache>();
