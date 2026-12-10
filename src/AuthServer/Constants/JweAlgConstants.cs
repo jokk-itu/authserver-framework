@@ -1,7 +1,7 @@
 ﻿namespace AuthServer.Constants;
 
 /// <summary>
-/// https://datatracker.ietf.org/doc/html/rfc7518#section-4.1
+/// https://www.iana.org/assignments/jose
 /// </summary>
 public static class JweAlgConstants
 {
