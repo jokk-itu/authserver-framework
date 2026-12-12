@@ -38,16 +38,11 @@ builder.Services
         options.ProtectedResources = identitySection.GetSection("ProtectedResources").Get<ICollection<string>>() ?? [];
         options.AuthorizationDetailsTypeSupported = identitySection.GetSection("AuthorizationDetailsTypeSupported").Get<ICollection<string>>() ?? [];
 
-        ICollection<string> signingAlgorithms =
-            [JwsAlgConstants.RsaSha256, JwsAlgConstants.RsaSha384, JwsAlgConstants.RsaSha512,
-                JwsAlgConstants.EcdsaSha256, JwsAlgConstants.EcdsaSha384, JwsAlgConstants.EcdsaSha512,
-                JwsAlgConstants.RsaSsaPssSha256, JwsAlgConstants.RsaSsaPssSha384, JwsAlgConstants.RsaSsaPssSha512];
+        ICollection<string> signingAlgorithms = JwsAlgConstants.AlgValues;
 
-        ICollection<string> encryptionAlgorithms =
-            [JweAlgConstants.EcdhEsA128KW, JweAlgConstants.EcdhEsA192KW, JweAlgConstants.EcdhEsA256KW, JweAlgConstants.RsaPKCS1];
+        ICollection<string> encryptionAlgorithms = JweAlgConstants.AlgValues;
 
-        ICollection<string> encoderAlgorithms =
-            [JweEncConstants.Aes128CbcHmacSha256, JweEncConstants.Aes192CbcHmacSha384, JweEncConstants.Aes256CbcHmacSha512];
+        ICollection<string> encoderAlgorithms = JweEncConstants.EncValues;
 
         options.TokenEndpointAuthSigningAlgValuesSupported = signingAlgorithms;
         options.IdTokenSigningAlgValuesSupported = signingAlgorithms;
