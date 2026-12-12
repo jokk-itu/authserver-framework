@@ -77,7 +77,7 @@ public abstract class BaseUnitTest
             options.Issuer = "https://localhost:5000";
             options.ClaimsSupported = ClaimNameConstants.SupportedEndUserClaims;
             options.GrantManagementActionsSupported = GrantManagementActionConstants.GrantManagementActions;
-            options.AuthorizationDetailsTypeSupported = [AuthorizationDetailTypeConstants.OpenId];
+            options.AuthorizationDetailsTypeSupported = AuthorizationDetailTypeConstants.AuthorizationDetailTypes;
             options.AcrValuesSupported =
                 [LevelOfAssuranceLow, LevelOfAssuranceSubstantial, LevelOfAssuranceStrict];
 
@@ -233,5 +233,8 @@ public abstract class BaseUnitTest
     {
         var openidAuthorizationDetailType = new AuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
         await AddEntity(openidAuthorizationDetailType);
+
+        var profileAuthorizationDetailType = new AuthorizationDetailType(AuthorizationDetailTypeConstants.Profile);
+        await AddEntity(profileAuthorizationDetailType);
     }
 }
