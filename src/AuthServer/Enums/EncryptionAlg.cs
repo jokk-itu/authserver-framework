@@ -5,9 +5,6 @@ namespace AuthServer.Enums;
 
 public enum EncryptionAlg
 {
-    [Description(JweAlgConstants.RsaPKCS1)]
-    RsaPKCS1,
-
     [Description(JweAlgConstants.RsaOAEP)]
     RsaOAEP,
 
