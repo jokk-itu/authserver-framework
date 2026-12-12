@@ -170,7 +170,7 @@ public class ClientAssertionAuthenticationTest(ITestOutputHelper outputHelper) :
         {
             Jwks = clientJwks.PublicJwks,
             TokenEndpointAuthSigningAlg = SigningAlg.RsaSha256,
-            TokenEndpointAuthEncryptionAlg = EncryptionAlg.RsaPKCS1,
+            TokenEndpointAuthEncryptionAlg = EncryptionAlg.RsaOAEP,
             TokenEndpointAuthEncryptionEnc = EncryptionEnc.Aes128CbcHmacSha256
         };
         await AddEntity(client);

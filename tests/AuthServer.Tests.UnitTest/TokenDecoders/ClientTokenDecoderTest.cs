@@ -524,8 +524,8 @@ public class ClientTokenDecoderTest : BaseUnitTest
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
 
-        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaPKCS1);
-        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaPKCS1, JweEncConstants.Aes128CbcHmacSha256);
+        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
+        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
 
         var now = DateTime.UtcNow;
         var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
@@ -799,8 +799,8 @@ public class ClientTokenDecoderTest : BaseUnitTest
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
 
-        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaPKCS1);
-        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaPKCS1, JweEncConstants.Aes128CbcHmacSha256);
+        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
+        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
 
         var now = DateTime.UtcNow;
         var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
@@ -1016,8 +1016,8 @@ public class ClientTokenDecoderTest : BaseUnitTest
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
 
-        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaPKCS1);
-        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaPKCS1, JweEncConstants.Aes128CbcHmacSha256);
+        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
+        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
 
         var now = DateTime.UtcNow;
         var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

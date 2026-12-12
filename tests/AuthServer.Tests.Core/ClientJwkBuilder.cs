@@ -9,7 +9,7 @@ using AuthServer.Helpers;
 namespace AuthServer.Tests.Core;
 public static class ClientJwkBuilder
 {
-    public static ClientJwks GetClientJwks(SigningAlg signingAlg = SigningAlg.RsaSha256, EncryptionAlg encryptionAlg = EncryptionAlg.RsaPKCS1)
+    public static ClientJwks GetClientJwks(SigningAlg signingAlg = SigningAlg.RsaSha256, EncryptionAlg encryptionAlg = EncryptionAlg.RsaOAEP)
     {
         var signatureKeys = signingAlg switch
         {
@@ -22,7 +22,7 @@ public static class ClientJwkBuilder
 
         var encryptionKeys = encryptionAlg switch
         {
-            EncryptionAlg.RsaPKCS1 or EncryptionAlg.RsaOAEP => GetRsaEncryptionKeys(encryptionAlg),
+            EncryptionAlg.RsaOAEP => GetRsaEncryptionKeys(encryptionAlg),
             EncryptionAlg.EcdhEsA128KW or EncryptionAlg.EcdhEsA192KW or EncryptionAlg.EcdhEsA256KW => GetEcdhKeys(encryptionAlg),
             _ => throw new SwitchExpressionException(encryptionAlg)
         };
