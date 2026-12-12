@@ -81,9 +81,9 @@ public abstract class BaseUnitTest
             options.AcrValuesSupported =
                 [LevelOfAssuranceLow, LevelOfAssuranceSubstantial, LevelOfAssuranceStrict];
 
-            var supportedSigningAlgorithms = new[] { JwsAlgConstants.RsaSha256, JwsAlgConstants.EcdsaSha256, JwsAlgConstants.MlDsa44 };
-            var supportedEncryptionAlgorithms = new[] { JweAlgConstants.RsaPKCS1, JweAlgConstants.EcdhEsA128KW };
-            var supportedEncryptionEncoding = new[] { JweEncConstants.Aes128CbcHmacSha256 };
+            var supportedSigningAlgorithms = JwsAlgConstants.AlgValues;
+            var supportedEncryptionAlgorithms = JweAlgConstants.AlgValues;
+            var supportedEncryptionEncoding = JweEncConstants.EncValues;
 
             options.IntrospectionEndpointAuthSigningAlgValuesSupported = supportedSigningAlgorithms;
             options.RevocationEndpointAuthSigningAlgValuesSupported = supportedSigningAlgorithms;
@@ -126,7 +126,6 @@ public abstract class BaseUnitTest
             options.EncryptionKeys =
             [
                 new(RsaSecurityKey, EncryptionAlg.RsaOAEP),
-                new(RsaSecurityKey, EncryptionAlg.RsaPKCS1),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA128KW),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA192KW),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA256KW)
