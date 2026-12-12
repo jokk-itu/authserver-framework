@@ -22,7 +22,6 @@ public static class SecurityKeyHelper
     public static readonly ECDsaSecurityKey EcdhEs256 = GetECDsaSecurityKey();
 
     public static readonly RsaSecurityKey RsaOAep = GetRsaSecurityKey();
-    public static readonly RsaSecurityKey RsaPkcs1 = GetRsaSecurityKey();
 
     public static readonly RsaSecurityKey RsaSsaPss256 = GetRsaSecurityKey();
     public static readonly RsaSecurityKey RsaSsaPss384 = GetRsaSecurityKey();
