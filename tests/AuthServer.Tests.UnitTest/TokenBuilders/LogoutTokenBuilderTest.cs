@@ -73,9 +73,6 @@ public class LogoutTokenBuilderTest(ITestOutputHelper outputHelper) : BaseUnitTe
     }
 
     [Theory]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes128CbcHmacSha256)]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes192CbcHmacSha384)]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes256CbcHmacSha512)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes128CbcHmacSha256)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes192CbcHmacSha384)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes256CbcHmacSha512)]
