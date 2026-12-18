@@ -50,6 +50,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
                     { Parameter.DPoPJkt, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value },
                     { Parameter.ClientId, value },
                     { Parameter.ClientSecret, value },
@@ -84,6 +85,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(expectedValue, request.GrantId);
         Assert.Equal(expectedValue, request.GrantManagementAction);
         Assert.Equal(expectedValue, request.DPoPJkt);
+        Assert.Equal(expectedValue, request.AuthorizationDetails);
         Assert.Equal(expectedValue, request.DPoP);
         Assert.Equal(expectedValue, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
@@ -118,6 +120,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
                     { Parameter.DPoPJkt, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value }
                 })
             }
@@ -144,6 +147,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(value, request.GrantId);
         Assert.Equal(value, request.GrantManagementAction);
         Assert.Equal(value, request.DPoPJkt);
+        Assert.Equal(value, request.AuthorizationDetails);
         Assert.Equal(value, request.DPoP);
         Assert.Equal(value, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
@@ -282,8 +286,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, values },
-                    { Parameter.AuthorizationDetails, values }
+                    { Parameter.Resource, values }
                 })
             }
         };
@@ -293,7 +296,6 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
 
         // Assert
         Assert.Equal(expectedValue, request.Resource);
-        Assert.Equal(expectedValue, request.AuthorizationDetails);
     }
 
     [Theory]
@@ -312,8 +314,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, value },
-                    { Parameter.AuthorizationDetails, value }
+                    { Parameter.Resource, value }
                 })
             }
         };
@@ -323,6 +324,5 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
 
         // Assert
         Assert.Equal(expectedCount, request.Resource.Count);
-        Assert.Equal(expectedCount, request.AuthorizationDetails.Count);
     }
 }
