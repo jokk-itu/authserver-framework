@@ -50,6 +50,8 @@ internal class ConsentRepository : IConsentRepository
             .ThenInclude(x => ((ScopeConsent)x).Scope)
             .Include(x => x.Consent)
             .ThenInclude(x => ((ClaimConsent)x).Claim)
+            .Include(x => x.Consent)
+            .ThenInclude(x => ((AuthorizationDetailTypeConsent)x).AuthorizationDetailType)
             .ToListAsync(cancellationToken);
     }
 
@@ -213,7 +215,7 @@ internal class ConsentRepository : IConsentRepository
         var fullConsentedClaims = clientConsents
             .OfType<ClaimConsent>()
             .Select(x => x.Claim.Name)
-            .Where(x => fullRequestedClaims.Contains(x))
+            .Where(fullRequestedClaims.Contains)
             .ToList();
 
         foreach (var claim in fullConsentedClaims)
