@@ -36,7 +36,6 @@ internal class UserinfoRequestProcessor : IRequestProcessor<UserinfoValidatedReq
         var query = await _identityContext
             .Set<AuthorizationGrant>()
             .Where(x => x.Id == request.AuthorizationGrantId)
-            .Include(x => x.Nonces)
             .Select(x => new
             {
                 ClientId = x.Client.Id,
