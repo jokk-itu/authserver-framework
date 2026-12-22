@@ -89,4 +89,17 @@ internal static class PushedAuthorizationError
 
     public static readonly ProcessError InvalidResource =
         new(ErrorCode.InvalidTarget, "resource is invalid", ResultCode.BadRequest);
+
+    public static readonly ProcessError NotSupportedAuthorizationDetails =
+        new(ErrorCode.InvalidAuthorizationDetails, "authorization_details is unsupported", ResultCode.BadRequest);
+
+    public static readonly ProcessError InvalidAuthorizationDetails =
+        new(ErrorCode.InvalidAuthorizationDetails, "authorization_details are invalid", ResultCode.BadRequest);
+
+    public static readonly ProcessError NotAuthorizedForClientAuthorizationDetails =
+        new(ErrorCode.InvalidAuthorizationDetails, "client is not authorized for authorization_details", ResultCode.BadRequest);
+
+    public static readonly ProcessError NotAuthorizedForResourceAuthorizationDetails =
+        new(ErrorCode.InvalidAuthorizationDetails, "resource is not authorized for authorization_details", ResultCode.BadRequest);
+
 }
