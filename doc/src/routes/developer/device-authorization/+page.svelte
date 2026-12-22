@@ -19,6 +19,7 @@
         [ new RowCellDefinition("nonce"), new RowCellDefinition("Cryptographically random value. This is required.") ],
         [ new RowCellDefinition("grant_id"), new RowCellDefinition("The id of a previous grant, used to merge or replace consent. This is optional.") ],
         [ new RowCellDefinition("grant_management_action"), new RowCellDefinition("The grant action performed when the end-user authenticates. This is optional.") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Fine grained authorization used by resources. This is optional.") ],
         [ new RowCellDefinition("scope"), new RowCellDefinition("Space delimited scopes. This is required.") ],
         [ new RowCellDefinition("acr_values"), new RowCellDefinition("Space delimited authentication context references. This is optional.") ],
         [ new RowCellDefinition("resource"), new RowCellDefinition("URL of protected resource that is the audience of the access token. This is required.") ],   
