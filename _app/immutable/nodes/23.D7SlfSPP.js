@@ -10,10 +10,10 @@ import{f as v,a as e,t as p}from"../chunks/BHF9wNqu.js";import"../chunks/CU9afjl
         The token validation can be customized to allow a ClockSkew of a custom TimeSpan.</p> <!> <p>Endpoints can be customized using the EndpointOptions.
         For example, to require authentication for POST in the register endpoint.</p> <!>`,1),W=v(`<p>The modules in AuthServer are built to be dynamically turned on or off
         during runtime. This is handled through the library
-        Microsoft.FeatureManagement.</p> <!>`,1),H=v(`<p>Some tables can grow very large over time, and it is therefore important to cleanup rows that cannot be used anymore.
+        Microsoft.FeatureManagement.</p> <!>`,1),F=v(`<p>Some tables can grow very large over time, and it is therefore important to cleanup rows that cannot be used anymore.
         There exist BackgroundServices to automatically cleanup rows for Session, AuthorizationGrant and Token tables.
         Rows being deleted are only revoked or expired.
-        These services can be configured using the following options fields.</p> <!>`,1),F=v(`<b>AuthServer.Cache.Abstractions.IDistributedCache</b> <p>Its purpose is to act as a distributed cache for multi instance deployments.
+        These services can be configured using the following options fields.</p> <!>`,1),H=v(`<b>AuthServer.Cache.Abstractions.IDistributedCache</b> <p>Its purpose is to act as a distributed cache for multi instance deployments.
         If you only have a single instance, then an in-memory cache implementation is sufficient.
         The cache only contains keys and values.</p> <p>An implementation is required for the interface, as the cache is a core component of the framework.</p> <p>An example implementation using Redis.StackExchange can be seen below.</p> <!> <br/> <b>AuthServer.Authentication.Abstractions.IUserClaimService</b> <p>Its purpose is to return end user's claims, such that they can be used in tokens and at the userinfo endpoint.
         This should connect to your datastore, where you persist information about end users.</p> <p>An implementation is required if end users are supported in your custom AuthServer implementation.</p> <br/> <b>AuthServer.Authentication.Abstractions.IAuthenticatedUserAccessor</b> <p>Its purpose is to provide access to currently authenticated identities, in the user's browser.
@@ -81,6 +81,7 @@ builder.Services
     .Configure(options =>
     {
         options.ClockSkew = TimeSpan.FromSeconds(10);
+        options.ClientTokenLifetimeWindow = TimeSpan.FromSeconds(60);
     });
 `,e(r,u)},$$slots:{default:!0}});var b=n(l,4);h(b,{children:(r,S)=>{a();var u=p();u.nodeValue=`
 // Inside Program.cs
@@ -122,7 +123,7 @@ builder.Services
     "Jwks": true
   }
 }
-`,e(d,i)},$$slots:{default:!0}}),e(o,t)},$$slots:{default:!0}});var I=n(k,2);g(I,{title:"Automatic cleanup",children:(o,m)=>{var t=H(),s=n(f(t),2);h(s,{children:(d,c)=>{a();var i=p();i.nodeValue=`
+`,e(d,i)},$$slots:{default:!0}}),e(o,t)},$$slots:{default:!0}});var I=n(k,2);g(I,{title:"Automatic cleanup",children:(o,m)=>{var t=F(),s=n(f(t),2);h(s,{children:(d,c)=>{a();var i=p();i.nodeValue=`
 // Inside Program.cs
 using AuthServer.Options;
 
@@ -141,7 +142,7 @@ builder.Services.AddOptions<CleanupOptions>(options =>
   options.RunTokenCleanupIntervalInSeconds = 5;
   options.RunTokenCleanupBatchSize = 100;
 });
-`,e(d,i)},$$slots:{default:!0}}),e(o,t)},$$slots:{default:!0}});var _=n(I,2);g(_,{title:"Interfaces",children:(o,m)=>{var t=F(),s=n(f(t),8);h(s,{children:(d,c)=>{a();var i=p();i.nodeValue=`
+`,e(d,i)},$$slots:{default:!0}}),e(o,t)},$$slots:{default:!0}});var _=n(I,2);g(_,{title:"Interfaces",children:(o,m)=>{var t=H(),s=n(f(t),8);h(s,{children:(d,c)=>{a();var i=p();i.nodeValue=`
 using AuthServer.Cache.Abstractions;
 using System.Text.Json;
 
