@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using AuthServer.Authentication.Abstractions;
-using AuthServer.Authentication.Models;
 using AuthServer.Authorization;
 using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
@@ -12,7 +11,6 @@ using AuthServer.Options;
 using AuthServer.Repositories.Abstractions;
 using AuthServer.TokenDecoders;
 using AuthServer.TokenDecoders.Abstractions;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Options;
 
 namespace AuthServer.PushedAuthorization;
