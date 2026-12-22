@@ -56,6 +56,18 @@ internal class ClientRepository : IClientRepository
     }
 
     /// <inheritdoc/>
+    public async Task<bool> AreResourcesAuthorizedForAuthorizationDetailType(IReadOnlyCollection<string> resources, string type, CancellationToken cancellationToken)
+    {
+        var resourcesExisting = await _authorizationDbContext
+            .Set<Client>()
+            .Where(r => resources.Contains(r.ClientUri))
+            .Where(r => r.AuthorizationDetailTypes.Any(adt => adt.Name == type))
+            .CountAsync(cancellationToken);
+
+        return resourcesExisting == resources.Count;
+    }
+
+    /// <inheritdoc/>
     public async Task<AuthorizeRequestDto?> GetAuthorizeDto(string reference, string clientId,
         CancellationToken cancellationToken)
     {

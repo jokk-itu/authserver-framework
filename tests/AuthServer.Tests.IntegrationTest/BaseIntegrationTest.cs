@@ -99,7 +99,8 @@ public abstract class BaseIntegrationTest : IClassFixture<WebApplicationFactory<
         GetHttpClient(),
         DiscoveryDocument,
         JwksDocument,
-        EndpointResolver, TestOutputHelper);
+        EndpointResolver,
+        TestOutputHelper);
 
     private readonly IOptionsMonitor<DiscoveryDocument> _discoveryDocumentOptions;
     protected DiscoveryDocument DiscoveryDocument => _discoveryDocumentOptions.CurrentValue;

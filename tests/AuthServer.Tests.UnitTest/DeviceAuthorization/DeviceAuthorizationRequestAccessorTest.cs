@@ -39,6 +39,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.Nonce, value },
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value },
                     { Parameter.ClientId, value },
                     { Parameter.ClientSecret, value },
@@ -64,6 +65,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(expectedValue, request.GrantId);
         Assert.Equal(expectedValue, request.GrantManagementAction);
         Assert.Equal(expectedValue, request.DPoP);
+        Assert.Equal(expectedValue, request.AuthorizationDetails);
         Assert.Equal(expectedValue, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
     }
@@ -87,6 +89,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.Nonce, value },
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value }
                 })
             }
@@ -103,6 +106,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(value, request.Nonce);
         Assert.Equal(value, request.GrantId);
         Assert.Equal(value, request.GrantManagementAction);
+        Assert.Equal(value, request.AuthorizationDetails);
         Assert.Equal(value, request.DPoP);
         Assert.Equal(value, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
@@ -241,8 +245,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, values },
-                    { Parameter.AuthorizationDetails, values }
+                    { Parameter.Resource, values }
                 })
             }
         };
@@ -252,7 +255,6 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
 
         // Assert
         Assert.Equal(expectedValue, request.Resource);
-        Assert.Equal(expectedValue, request.AuthorizationDetails);
     }
 
     [Theory]
@@ -271,8 +273,7 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, value },
-                    { Parameter.AuthorizationDetails, value }
+                    { Parameter.Resource, value }
                 })
             }
         };
@@ -282,6 +283,5 @@ public class DeviceAuthorizationRequestAccessorTest : BaseUnitTest
 
         // Assert
         Assert.Equal(expectedCount, request.Resource.Count);
-        Assert.Equal(expectedCount, request.AuthorizationDetails.Count);
     }
 }

@@ -30,5 +30,14 @@ public enum SigningAlg
     RsaSsaPssSha384,
 
     [Description(JwsAlgConstants.RsaSsaPssSha512)]
-    RsaSsaPssSha512
+    RsaSsaPssSha512,
+
+    [Description(JwsAlgConstants.MlDsa44)]
+    MlDsa44,
+
+    [Description(JwsAlgConstants.MlDsa65)]
+    MlDsa65,
+
+    [Description(JwsAlgConstants.MlDsa87)]
+    MlDsa87
 }

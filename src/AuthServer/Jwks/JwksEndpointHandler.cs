@@ -80,6 +80,9 @@ internal class JwksEndpointHandler : IEndpointHandler
                 key.Modulus = jsonWebKey.N;
                 key.Exponent = jsonWebKey.E;
                 break;
+            case MlDsaSecurityKey:
+                key.Pub = jsonWebKey.Pub;
+                break;
             case X509SecurityKey:
                 key.X509Thumbprint = jsonWebKey.X5t;
                 key.X509CertificateChain = jsonWebKey.X5c;

@@ -131,6 +131,7 @@ public class SecureRequestServiceTest : BaseUnitTest
         Assert.Equal(value, requestObject.GrantId);
         Assert.Equal(value, requestObject.GrantManagementAction);
         Assert.Equal(value, requestObject.DPoPJkt);
+        Assert.Equal(value, requestObject.AuthorizationDetails);
         Assert.Single(requestObject.Scope);
         Assert.Equal(value, requestObject.Scope.Single());
         Assert.Single(requestObject.AcrValues);
@@ -198,6 +199,7 @@ public class SecureRequestServiceTest : BaseUnitTest
         Assert.Null(requestObject.GrantId);
         Assert.Null(requestObject.GrantManagementAction);
         Assert.Null(requestObject.DPoPJkt);
+        Assert.Null(requestObject.AuthorizationDetails);
         Assert.Empty(requestObject.Scope);
         Assert.Empty(requestObject.AcrValues);
         Assert.Empty(requestObject.Resource);
@@ -302,6 +304,7 @@ public class SecureRequestServiceTest : BaseUnitTest
         Assert.Equal(value, requestObject.GrantId);
         Assert.Equal(value, requestObject.GrantManagementAction);
         Assert.Equal(value, requestObject.DPoPJkt);
+        Assert.Equal(value, requestObject.AuthorizationDetails);
         Assert.Single(requestObject.Scope);
         Assert.Equal(value, requestObject.Scope.Single());
         Assert.Single(requestObject.AcrValues);
@@ -375,6 +378,7 @@ public class SecureRequestServiceTest : BaseUnitTest
         Assert.Null(requestObject.State);
         Assert.Null(requestObject.GrantId);
         Assert.Null(requestObject.GrantManagementAction);
+        Assert.Null(requestObject.AuthorizationDetails);
         Assert.Null(requestObject.DPoPJkt);
         Assert.Empty(requestObject.Scope);
         Assert.Empty(requestObject.AcrValues);
@@ -455,6 +459,7 @@ public class SecureRequestServiceTest : BaseUnitTest
             { Parameter.GrantId, value },
             { Parameter.GrantManagementAction, value },
             { Parameter.DPoPJkt, value },
+            { Parameter.AuthorizationDetails, value },
             { Parameter.Scope, value },
             { Parameter.AcrValues, value },
             { Parameter.Resource, new List<string> { value } }

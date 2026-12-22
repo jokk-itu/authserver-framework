@@ -38,16 +38,11 @@ builder.Services
         options.ProtectedResources = identitySection.GetSection("ProtectedResources").Get<ICollection<string>>() ?? [];
         options.AuthorizationDetailsTypeSupported = identitySection.GetSection("AuthorizationDetailsTypeSupported").Get<ICollection<string>>() ?? [];
 
-        ICollection<string> signingAlgorithms =
-            [JwsAlgConstants.RsaSha256, JwsAlgConstants.RsaSha384, JwsAlgConstants.RsaSha512,
-                JwsAlgConstants.EcdsaSha256, JwsAlgConstants.EcdsaSha384, JwsAlgConstants.EcdsaSha512,
-                JwsAlgConstants.RsaSsaPssSha256, JwsAlgConstants.RsaSsaPssSha384, JwsAlgConstants.RsaSsaPssSha512];
+        ICollection<string> signingAlgorithms = JwsAlgConstants.AlgValues;
 
-        ICollection<string> encryptionAlgorithms =
-            [JweAlgConstants.EcdhEsA128KW, JweAlgConstants.EcdhEsA192KW, JweAlgConstants.EcdhEsA256KW, JweAlgConstants.RsaPKCS1];
+        ICollection<string> encryptionAlgorithms = JweAlgConstants.AlgValues;
 
-        ICollection<string> encoderAlgorithms =
-            [JweEncConstants.Aes128CbcHmacSha256, JweEncConstants.Aes192CbcHmacSha384, JweEncConstants.Aes256CbcHmacSha512];
+        ICollection<string> encoderAlgorithms = JweEncConstants.EncValues;
 
         options.TokenEndpointAuthSigningAlgValuesSupported = signingAlgorithms;
         options.IdTokenSigningAlgValuesSupported = signingAlgorithms;
@@ -77,7 +72,7 @@ builder.Services
             new EncryptionKey(SecurityKeyHelper.EcdhEs128, EncryptionAlg.EcdhEsA128KW),
             new EncryptionKey(SecurityKeyHelper.EcdhEs192, EncryptionAlg.EcdhEsA192KW),
             new EncryptionKey(SecurityKeyHelper.EcdhEs256, EncryptionAlg.EcdhEsA256KW),
-            new EncryptionKey(SecurityKeyHelper.RsaPkcs1, EncryptionAlg.RsaPKCS1),
+            new EncryptionKey(SecurityKeyHelper.RsaOAep, EncryptionAlg.RsaOAEP),
         ];
         options.SigningKeys =
         [
@@ -89,7 +84,10 @@ builder.Services
             new SigningKey(SecurityKeyHelper.CertificateRsa512, SigningAlg.RsaSha512),
             new SigningKey(SecurityKeyHelper.RsaSsaPss256, SigningAlg.RsaSsaPssSha256),
             new SigningKey(SecurityKeyHelper.RsaSsaPss384, SigningAlg.RsaSsaPssSha384),
-            new SigningKey(SecurityKeyHelper.RsaSsaPss512, SigningAlg.RsaSsaPssSha512)
+            new SigningKey(SecurityKeyHelper.RsaSsaPss512, SigningAlg.RsaSsaPssSha512),
+            new SigningKey(SecurityKeyHelper.MlDsa44, SigningAlg.MlDsa44),
+            new SigningKey(SecurityKeyHelper.MlDsa65, SigningAlg.MlDsa65),
+            new SigningKey(SecurityKeyHelper.MlDsa87, SigningAlg.MlDsa87),
         ];
 
         options.GetTokenSigningKey =
@@ -130,6 +128,7 @@ builder.Services
     .Configure(options =>
     {
         options.ClockSkew = TimeSpan.FromSeconds(10);
+        options.ClientTokenLifetimeWindow = TimeSpan.FromSeconds(60);
     });
 
 builder.Services.AddSingleton<IDistributedCache, InMemoryCache>();
