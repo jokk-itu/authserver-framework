@@ -35,7 +35,8 @@ internal class PushedAuthorizationRequestProcessor : IRequestProcessor<PushedAut
             RedirectUri = request.RedirectUri,
             GrantId = request.GrantId,
             GrantManagementAction = request.GrantManagementAction,
-            DPoPJkt = request.DPoPJkt
+            DPoPJkt = request.DPoPJkt,
+            AuthorizationDetails = request.AuthorizationDetails
         };
         var authorizeMessage = await _clientRepository.AddAuthorizeMessage(authorizeDto, cancellationToken);
 
