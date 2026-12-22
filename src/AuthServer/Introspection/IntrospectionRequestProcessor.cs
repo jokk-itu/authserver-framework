@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using AuthServer.Authentication.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Core.Abstractions;
@@ -7,7 +8,6 @@ using AuthServer.Entities;
 using AuthServer.Extensions;
 using AuthServer.Metrics;
 using AuthServer.Metrics.Abstractions;
-using AuthServer.Repositories.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace AuthServer.Introspection;
@@ -134,10 +134,9 @@ internal class IntrospectionRequestProcessor : IRequestProcessor<IntrospectionVa
     private static Func<JsonElement, bool> IsAuthorized(string? clientUri, IReadOnlyCollection<string> authorizationDetailTypes)
         => x =>
         {
-            var type = x.GetProperty("type").GetString();
-            var locations = x.GetProperty("locations").EnumerateArray().Select(y => y.GetString()).ToList();
-            var isClientAuthorizedForAuthorizationDetailType = authorizationDetailTypes.Contains(type);
-            var isClientAuthorizationForAuthorizationDetailLocation = locations.Count == 0 || locations.Contains(clientUri);
+            var authorizationDetail = x.Deserialize<AuthorizationDetailDto>()!;
+            var isClientAuthorizedForAuthorizationDetailType = authorizationDetailTypes.Contains(authorizationDetail.Type);
+            var isClientAuthorizationForAuthorizationDetailLocation = authorizationDetail.Locations.Count == 0 || authorizationDetail.Locations.Contains(clientUri);
             return isClientAuthorizedForAuthorizationDetailType && isClientAuthorizationForAuthorizationDetailLocation;
         };
 
