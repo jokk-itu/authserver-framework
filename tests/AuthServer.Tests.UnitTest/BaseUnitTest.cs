@@ -218,7 +218,7 @@ public abstract class BaseUnitTest
         return serviceProvider;
     }
 
-    private MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm));
+    private static MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm));
 
     private async Task CreateAuthenticationContextReferences()
     {
