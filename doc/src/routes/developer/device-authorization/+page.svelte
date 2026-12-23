@@ -4,7 +4,7 @@
     import Table from "../../../components/Table.svelte";
     import { RowCellDefinition } from "../../../table";
     import CodeBlock from "../../../components/CodeBlock.svelte";
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
     import InformationBanner from "../../../components/InformationBanner.svelte";
 
     let specificationHeaders: string[] = ["Name", "Description"];
@@ -59,7 +59,7 @@
     </p>
     <br>
     <figure>
-        <img class="mx-auto" src="{base}/device-authorization.png" alt="device authorization flow" />
+        <img class="mx-auto" src={resolve('device-authorization.png')} alt="device authorization flow" />
         <figCaption class="text-center">Image 1: Device Authorization flow</figCaption>
     </figure>
 </Section>

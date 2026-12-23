@@ -3,9 +3,6 @@
     import Section from "../../../components/Section.svelte";
     import Table from "../../../components/Table.svelte";
     import { RowCellDefinition } from "../../../table";
-    import CodeBlock from "../../../components/CodeBlock.svelte";
-    import { base } from "$app/paths";
-    import InformationBanner from "../../../components/InformationBanner.svelte";
 
     let specificationHeaders: string[] = ["Name", "Description"];
     let specificationRows: RowCellDefinition[][] = [

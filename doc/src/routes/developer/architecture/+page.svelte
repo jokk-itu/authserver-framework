@@ -5,7 +5,7 @@
 <script>
     import PageTitle from "../../../components/PageTitle.svelte";
     import Section from "../../../components/Section.svelte";
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
 </script>
 
 <PageTitle title="Architecture" />
@@ -22,7 +22,7 @@
     </p>
     <br>
     <figure>
-        <img src="{base}/endpoint-architecture.png" alt="endpoint architecture" />
+        <img src={resolve('endpoint-architecture.png')} alt="endpoint architecture" />
         <figCaption class="text-center">Image 1: Class diagram of request handling</figCaption>
     </figure>
     <br>
@@ -62,7 +62,7 @@
     </p>
     <br>
     <figure>
-        <img class="mx-auto" src="{base}/module-architecture.png" alt="module architecture"/>
+        <img class="mx-auto" src={resolve('module-architecture.png')} alt="module architecture"/>
         <figcaption class="text-center">Image 2: State machine diagram of module handling</figcaption>
     </figure>
     <br>

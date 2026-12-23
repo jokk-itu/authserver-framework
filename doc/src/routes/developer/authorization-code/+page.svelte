@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
     import CodeBlock from "../../../components/CodeBlock.svelte";
     import PageTitle from "../../../components/PageTitle.svelte";
     import Section from "../../../components/Section.svelte";
@@ -29,7 +29,7 @@
         to exchanging the authorization code for tokens.
     </p>
     <figure>
-        <img class="mx-auto" src="{base}/authorization-code.png" alt="authorization code flow" />
+        <img class="mx-auto" src={resolve('authorization-code.png')} alt="authorization code flow" />
         <figCaption class="text-center">Image 1: Authorization Code flow</figCaption>
     </figure>
 </Section>

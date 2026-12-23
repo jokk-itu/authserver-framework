@@ -1,4 +1,4 @@
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 
 class Link {
     Name: string;
@@ -6,7 +6,7 @@ class Link {
 
     constructor(name: string, href: string) {
         this.Name = name;
-        this.Href = base + href;
+        this.Href = resolve(href);
     }
 }
 

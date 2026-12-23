@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { resolve } from "$app/paths";
   import NavbarLogo from "./NavbarLogo.svelte";
   import {developerLinks, navLinks} from '../links'
 
@@ -98,7 +98,7 @@
       <div class="flex items-center space-x-1">
         <a href="https://github.com/jokk-itu/authserver-framework" target="_blank">
           <img
-            src="{base}/github.svg"
+            src={resolve('github.svg')}
             alt="Github"
             height="20px"
             width="20px"

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
     import CodeBlock from "../../../components/CodeBlock.svelte";
     import InformationBanner from "../../../components/InformationBanner.svelte";
     import PageTitle from "../../../components/PageTitle.svelte";
@@ -60,7 +60,7 @@
     </p>
     <br>
     <figure>
-        <img class="mx-auto" src="{base}/rp-initiated-logout.png" alt="rp-initiated logout flow" />
+        <img class="mx-auto" src={resolve('rp-initiated-logout.png')} alt="rp-initiated logout flow" />
         <figCaption class="text-center">Image 1: RP-Initiated Logout flow</figCaption>
     </figure>
 </Section>
