@@ -26,6 +26,7 @@
     let queryGrantResponseRows: RowCellDefinition[][] = [
         [ new RowCellDefinition('scopes'), new RowCellDefinition('Array of scope objects. This is required.') ],
         [ new RowCellDefinition('claims'), new RowCellDefinition('Array of claim types. This is required.') ],
+        [ new RowCellDefinition('authorization_details'), new RowCellDefinition('Array of authorization detail type objects. This is optional.') ],
         [ new RowCellDefinition('created_at'), new RowCellDefinition('Unix time in seconds of authorization grant creation. This is required.') ],
         [ new RowCellDefinition('updated_at'), new RowCellDefinition('Unix time in seconds of authorization grant latest update. This is required.') ]
     ];
@@ -85,6 +86,7 @@
         After authorization and the grant has been created, it is possible to query the grant from an endpoint.
         It can be useful to query the grant to show its content to the end-user
         or programmatically increase or decrease privileges on subsequent authorization requests.
+        It can also be used by resources to implement fine-grained authorization.
     </p>
     <br>
     <p>
@@ -140,6 +142,16 @@ Cache-Control: no-cache, no-store
     }
   ],
   "claims": ["name", "given_name", "address"],
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
   "created_at": 1751917809,
   "updated_at": 1751917809
 }
