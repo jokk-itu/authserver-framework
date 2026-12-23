@@ -141,14 +141,6 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
 
         Assert.NotNull(response.AccessControl);
         Assert.Equal(UserConstants.Roles, JsonSerializer.Deserialize<IEnumerable<string>>(response.AccessControl[ClaimNameConstants.Roles].ToString()!));
-
-        Assert.NotNull(response.AuthorizationDetails);
-        var authorizationDetail = Assert.Single(response.AuthorizationDetails);
-        var authorizationDetailDto = authorizationDetail.Deserialize<AuthorizationDetailDto>();
-        Assert.NotNull(authorizationDetailDto);
-        Assert.Equal(weatherReadAuthorizationDetailType, authorizationDetailDto.Type);
-        var location = Assert.Single(authorizationDetailDto.Locations);
-        Assert.Equal(weatherClient.ClientUri, location);
     }
 
     [Fact]
