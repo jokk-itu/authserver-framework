@@ -1,9 +1,9 @@
 ﻿using AuthServer.Authentication.Abstractions;
-using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Repositories.Abstractions;
+using AuthServer.Repositories.Models;
 using AuthServer.Tests.Core;
 using AuthServer.UserInterface.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,19 +34,30 @@ public class ConsentGrantServiceTest : BaseUnitTest
         const string clientId = "client_id";
         IReadOnlyCollection<string> scopes = ["scope"];
         IReadOnlyCollection<string> claims = ["claims"];
+        IReadOnlyCollection<string> authorizationDetailTypes = ["authorization_details"];
 
         consentRepositoryMock
             .Setup(x => x.CreateOrUpdateClientConsent(
-                subjectIdentifier,
-                clientId,
-                scopes,
-                claims,
+                It.Is<ConsentDto>(y =>
+                    y.SubjectIdentifier == subjectIdentifier &&
+                    y.ClientId == clientId &&
+                    y.ConsentedScopes.SequenceEqual(scopes) &&
+                    y.ConsentedClaims.SequenceEqual(claims) &&
+                    y.ConsentedAuthorizationDetailTypes.SequenceEqual(authorizationDetailTypes)
+                    ),
                 CancellationToken.None))
             .Returns(Task.CompletedTask)
             .Verifiable();
 
         // Act
-        await consentGrantService.HandleConsent(subjectIdentifier, clientId, scopes, claims, CancellationToken.None);
+        await consentGrantService.HandleConsent(new AuthServer.UserInterface.Models.ConsentDto
+        {
+            SubjectIdentifier = subjectIdentifier,
+            ClientId = clientId,
+            ConsentedScopes = scopes,
+            ConsentedClaims = claims,
+            ConsentedAuthorizationDetailTypes = authorizationDetailTypes
+        }, CancellationToken.None);
 
         // Assert
         consentRepositoryMock.Verify();
