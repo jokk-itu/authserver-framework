@@ -1,0 +1,22 @@
+import{B as e,C as t,D as n,N as r,T as i,U as a,_ as o,b as s,n as c,o as l,y as u,z as d}from"../chunks/BcnVq2ST.js";import"../chunks/BDc8gKxH.js";import{t as f}from"../chunks/KwGcAJ_j.js";import{t as p}from"../chunks/CgykUth7.js";import{n as m,t as h}from"../chunks/qkFCCDTp.js";import{n as g,t as _}from"../chunks/D7JF2y0v.js";var v=u(`<p>The subject is a unique identifier for an entity, which is either the end-user or the client.
+        It is used as the sub claim in access tokens and id tokens.</p> <br/> <p>The value can be globally used from AuthServer among all clients,
+        or the value can be scoped to a sector identifier, where clients using the same sector identifier will share the same subjects.</p> <br/> <p>Determining the type of the subject is done through the client metadata "subject_type".
+        The available subject types are found at the discovery endpoint. There are two available values "public" and "pairwise".</p>`,1),y=u(`<p>Subjects that are public are shared among all clients from AuthServer.
+        The unique identifier of the end-user is used as the subject value.</p> <p>The public subject type might be unacceptable for high security scenarios, where anonymity is required.
+        Because the public subject can be used to track end-user activity across all clients in the end-users single-sign-on session.</p>`,1),b=u(`<p>Subjects that are pairwise are shared among all clients that use the same sector identifier.
+        For each unique sector identifier, there will be a unique subject for each end-user.
+        Resulting in an end-user having many subjects.</p> <p>It can be useful to share the same sector identifier among multiple clients, if the clients have a trust among them.
+        For example an enterprise having multiple programs they own, where they want to track an end-users activity between all their owned clients.</p> <br/> <p>The sector identifier is provided as client metadata and done through "sector_identifier_uri".
+        It must be an HTTPS absolute URI which responds with a JSON array of all the client uris that share the sector_identifier_uri.
+        That makes sure a malicious client cannot register a sector_identifier_uri that is only supposed to shared among trusted clients.</p> <!> <br/> <!> <br/> <p>The following HTTP example shows a request from AuthServer to the sector_identifer_uri.</p> <!> <p>The following HTTP example shows a response where the sector_identifier_uri responds with trusted client uris.</p> <!>`,1),x=u(`<!> <!> <!> <!> <!>`,1);function S(u,S){e(S,!1);let C=[`Name`,`Description`],w=[[new g(`OpenId Connect`,`https://openid.net/specs/openid-connect-core-1_0.html`),new g(`Core specification for OpenId Connect`)]];c();var T=x();l(`1jdfvbx`,e=>{r(()=>{t.title=`Subject Type`})});var E=i(T);m(E,{title:`Subject Type`});var D=n(E,2);h(D,{title:`Introduction`,children:(e,t)=>{var n=v();a(8),o(e,n)},$$slots:{default:!0}});var O=n(D,2);h(O,{title:`Specifications`,children:(e,t)=>{_(e,{title:`Specifications`,tableNumber:1,get headers(){return C},get rowCellDefinitions(){return w}})},$$slots:{default:!0}});var k=n(O,2);h(k,{title:`Public`,children:(e,t)=>{var n=y();a(2),o(e,n)},$$slots:{default:!0}});var A=n(k,2);h(A,{title:`Pairwise`,children:(e,t)=>{var r=b(),c=n(i(r),8);p(c,{children:(e,t)=>{a();var n=s(`The sector_identifier_uri should not be considered a secret, as it cannot be used to register malicious clients,
+        or deduce the pairwise subjects of end-users as the pairwise subject is a hash of combining the sector identifier, a salt and the public subject.`);o(e,n)},$$slots:{default:!0}});var l=n(c,4);p(l,{children:(e,t)=>{a();var n=s(`The URIs in the response must match the values from the client's registered "client_uri" at AuthServer.`);o(e,n)},$$slots:{default:!0}});var u=n(l,6);f(u,{children:(e,t)=>{a();var n=s();n.nodeValue=`
+GET /sector-identifier HTTP/1.1
+Host: client.authserver.dk
+Accept: application/json
+        `,o(e,n)},$$slots:{default:!0}});var d=n(u,4);f(d,{children:(e,t)=>{a();var n=s();n.nodeValue=`
+HTTP/1.1 200 OK
+Content-Type: application/json;charset=UTF-8
+Cache-Control: no-cache, no-store
+
+["https://client.authserver.dk"]
+        `,o(e,n)},$$slots:{default:!0}}),o(e,r)},$$slots:{default:!0}}),o(u,T),d()}export{S as component};

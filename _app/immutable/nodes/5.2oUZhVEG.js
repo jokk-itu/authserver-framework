@@ -1,0 +1,2 @@
+import{C as e,N as t,U as n,_ as r,o as i,y as a}from"../chunks/BcnVq2ST.js";import"../chunks/BDc8gKxH.js";var o=a(`<h1 class="text-4xl mb-2">Developer Documentation</h1> <p class="mb-4">Describes how to implement your own custom IdentityProvider using
+    AuthServer. <br/> How AuthServer functions and its architectural principles. <br/> The features supported by AuthServer, with integration design.</p>`,1);function s(a){var s=o();i(`d1wr8x`,n=>{t(()=>{e.title=`Developer Documentation`})}),n(2),r(a,s)}export{s as component};

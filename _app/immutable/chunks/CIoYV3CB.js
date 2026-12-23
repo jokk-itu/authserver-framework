@@ -1,0 +1,1 @@
+import{W as e,_ as t,c as n,w as r,y as i}from"./BcnVq2ST.js";import"./BDc8gKxH.js";var a=i(`<div class="p-4 my-2 rounded-lg bg-orange-700 font-medium text-amber-200"><!></div>`);function o(i,o){var s=a(),c=r(s);n(c,o,`default`,{},null),e(s),t(i,s)}export{o as t};

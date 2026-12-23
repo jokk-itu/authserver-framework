@@ -1,0 +1,20 @@
+import{B as e,C as t,D as n,N as r,P as i,T as a,U as o,W as s,_ as c,i as l,n as u,o as d,w as f,y as p,z as m}from"../chunks/BcnVq2ST.js";import"../chunks/BDc8gKxH.js";import{t as h}from"../chunks/B5VIv-ZB.js";import{n as g,t as _}from"../chunks/qkFCCDTp.js";import"../chunks/D94CYYjM.js";var v=p(`<p>The AuthServer framework has been built as a single NuGet package.</p>`),y=p(`<p>Endpoints have been designed as a minimum HTTP handler, with an accessor
+        to parse the request, and a handler to validate and process the request. <br/></p> <br/> <figure><img alt="endpoint architecture"/> <figcaption class="text-center">Image 1: Class diagram of request handling</figcaption></figure> <br/> <p><b>IRequestAccessor</b> is responsible for parsing the request into a
+        single request. It can for example contain parsed headers, query
+        parameters and body parameters. <br/><br/> <b>RequestHandler</b> is responsible for accepting a request, then
+        validate it through its <b>IRequestValidator</b> and if valid, then
+        process it through <b>IRequestProcessor</b>. <br/><br/> <b>IEndpointHandler</b> is the HTTP request entrypoint and is
+        responsible for handling the request by using <b>IRequestHandler</b> and <b>IRequestAccessor</b>.</p>`,1),b=p(`<p>The AuthServer framework consists of a single csharp project, containing
+        feature folders, and core functionality shared across features. <br/><br/> For example, the authorize endpoint is a single feature, but some functionality
+        is shared with the pushed authorization feature. <br/><br/> Consumers of the framework might not use all features that AuthServer has
+        to offer, and therefore each feature can be enabled or disabled. <br/> Some features, like Dynamic Client Registration offers fine grained feature
+        control, grouped by action. <br/> Therefore, getting a client is one feature, whereas creating a client is
+        another feature. <br/><br/> Managing features is implemented through the Microsoft.FeatureManagement
+        library.</p> <br/> <figure><img class="mx-auto" alt="module architecture"/> <figcaption class="text-center">Image 2: State machine diagram of module handling</figcaption></figure> <br/> <p>The feature flag filter is responsible for checking all incoming HTTP requests,
+        whether the endpoint it reaches has been enabled through FeatureManagement.
+        If it has been enabled, the execution flow continues normally,
+        if it has not, then the request is cancelled immediately and the HTTP status code 404 is returned. <br/> The feature flag check is also handled in the Discovery endpoint,
+        to make sure metadata about disabled features is not exposed.</p>`,1),x=p(`<p>The <b>Client</b> and related data is accessed in almost every request,
+        and that is by far mostly reading the client, as updating the client should rarely be done.
+        Therefore, to alleviate the data store, all clients are cached in a distributed cache,
+        for faster retrieval of data.</p>`),S=p(`<!> <!> <!> <!> <!>`,1);function C(p,C){e(C,!1),u();var w=S();d(`yk6gk9`,e=>{r(()=>{t.title=`Software Architecture in AuthServer`})});var T=a(w);g(T,{title:`Architecture`});var E=n(T,2);_(E,{title:`Introduction`,children:(e,t)=>{var n=v();c(e,n)},$$slots:{default:!0}});var D=n(E,2);_(D,{title:`Endpoints`,children:(e,t)=>{var r=y(),u=n(a(r),4),d=f(u);o(2),s(u),o(4),i(e=>l(d,`src`,e),[()=>h(`endpoint-architecture.png`)]),c(e,r)},$$slots:{default:!0}});var O=n(D,2);_(O,{title:`Modules`,children:(e,t)=>{var r=b(),u=n(a(r),4),d=f(u);o(2),s(u),o(4),i(e=>l(d,`src`,e),[()=>h(`module-architecture.png`)]),c(e,r)},$$slots:{default:!0}});var k=n(O,2);_(k,{title:`Cache`,children:(e,t)=>{var n=x();c(e,n)},$$slots:{default:!0}}),c(p,w),m()}export{C as component};
