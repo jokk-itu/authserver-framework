@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AuthServer.Authorization;
 
-internal class AuthorizationDetailsValidator : IAuthorizationDetailsValidator
+internal class AuthorizationDetailsValidator : IAuthorizationDetailsValidator, IAuthorizationDetailsParser
 {
     private readonly IExtendedAuthorizationDetailValidator? _extendedAuthorizationDetailValidator;
     private readonly ICachedClientStore _cachedClientStore;
@@ -42,7 +42,7 @@ internal class AuthorizationDetailsValidator : IAuthorizationDetailsValidator
             };
         }
 
-        var authorizationDetailsDto = ParseAuthorizationDetails(authorizationDetails);
+        var authorizationDetailsDto = TryParseAuthorizationDetails(authorizationDetails);
         if (authorizationDetailsDto is null)
         {
             return new AuthorizationDetailsValidationResult
@@ -96,26 +96,31 @@ internal class AuthorizationDetailsValidator : IAuthorizationDetailsValidator
         };
     }
 
-    private AuthorizationDetailsDto? ParseAuthorizationDetails(string authorizationDetails)
+    public AuthorizationDetailsDto ParseAuthorizationDetails(string authorizationDetails)
+    {
+        using var document = JsonDocument.Parse(authorizationDetails);
+        var parsedAuthorizationDetails = document.RootElement
+            .EnumerateArray()
+            .Select(x =>
+            {
+                var parsedAuthorizationDetail = x.Deserialize<AuthorizationDetailDto>() ?? throw new InvalidOperationException();
+                parsedAuthorizationDetail.RawJson = x.Clone();
+                return parsedAuthorizationDetail;
+            })
+            .ToList();
+
+        return new AuthorizationDetailsDto
+        {
+            AuthorizationDetails = parsedAuthorizationDetails,
+            RawJson = document.RootElement.Clone()
+        };
+    }
+
+    private AuthorizationDetailsDto? TryParseAuthorizationDetails(string authorizationDetails)
     {
         try
         {
-            using var document = JsonDocument.Parse(authorizationDetails);
-            var parsedAuthorizationDetails = document.RootElement
-                .EnumerateArray()
-                .Select(x =>
-                {
-                    var parsedAuthorizationDetail = x.Deserialize<AuthorizationDetailDto>() ?? throw new InvalidOperationException();
-                    parsedAuthorizationDetail.RawJson = x;
-                    return parsedAuthorizationDetail;
-                })
-                .ToList();
-
-            return new AuthorizationDetailsDto
-            {
-                AuthorizationDetails = parsedAuthorizationDetails,
-                RawJson = document.RootElement
-            };
+            return ParseAuthorizationDetails(authorizationDetails);
         }
         catch (Exception e)
         {
