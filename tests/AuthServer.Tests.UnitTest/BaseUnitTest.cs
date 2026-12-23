@@ -1,6 +1,8 @@
 ﻿using System.Security.Cryptography;
+using System.Text.Json;
 using AuthServer.Authentication.Abstractions;
 using AuthServer.Authorization.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Authorize.Abstractions;
 using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
@@ -216,6 +218,21 @@ public abstract class BaseUnitTest
         UserInteraction = userInteraction.Value;
 
         return serviceProvider;
+    }
+
+    protected static AuthorizationDetailsDto GetAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        foreach (var authorizationDetail in authorizationDetails)
+        {
+            authorizationDetail.RawJson = JsonSerializer.SerializeToElement(authorizationDetail);
+        }
+
+        var authorizationDetailsDto = new AuthorizationDetailsDto
+        {
+            AuthorizationDetails = authorizationDetails,
+            RawJson = JsonSerializer.SerializeToElement(authorizationDetails)
+        };
+        return authorizationDetailsDto;
     }
 
     private static MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm));
