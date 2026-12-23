@@ -1,4 +1,6 @@
-﻿using AuthServer.Authentication.Abstractions;
+﻿using System.Text.Json;
+using AuthServer.Authentication.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Authorize.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Core;
@@ -8,6 +10,7 @@ using AuthServer.Enums;
 using AuthServer.Helpers;
 using AuthServer.Options;
 using AuthServer.Repositories.Abstractions;
+using AuthServer.Repositories.Models;
 using AuthServer.Tests.Core;
 using AuthServer.Tests.IntegrationTest.EndpointBuilders;
 using Microsoft.AspNetCore.DataProtection;
@@ -189,7 +192,6 @@ public abstract class BaseIntegrationTest : IClassFixture<WebApplicationFactory<
             acr,
             amr,
             CancellationToken.None);
-        
 
         grant.DeviceCodes.Add(deviceCode);
 
@@ -208,16 +210,50 @@ public abstract class BaseIntegrationTest : IClassFixture<WebApplicationFactory<
         await authorizationDbContext.SaveChangesAsync();
     }
 
-    protected async Task Consent(string subjectIdentifier, string clientId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> claims)
+    protected async Task UpdateDeviceCodePoll(string userCode, int interval)
     {
-        var consentRepository = ServiceProvider.GetRequiredService<IConsentRepository>();
-        await consentRepository.CreateOrUpdateClientConsent(subjectIdentifier, clientId, scopes, claims, CancellationToken.None);
+        var authorizationDbContext = ServiceProvider.GetRequiredService<AuthorizationDbContext>();
+        var deviceCode = await authorizationDbContext
+            .Set<UserCode>()
+            .Where(x => x.Value == userCode)
+            .Select(x => x.DeviceCode)
+            .SingleAsync();
+
+        deviceCode.UpdatePoll();
+        deviceCode.IncrementInterval(interval);
+
+        await authorizationDbContext.SaveChangesAsync();
     }
 
-    protected async Task GrantConsent(string authorizationGrantId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources)
+    protected async Task Consent(string subjectIdentifier, string clientId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> claims, IReadOnlyCollection<string> authorizationDetailsTypes)
     {
         var consentRepository = ServiceProvider.GetRequiredService<IConsentRepository>();
-        await consentRepository.CreateGrantConsent(authorizationGrantId, scopes, resources, CancellationToken.None);
+        await consentRepository.CreateOrUpdateClientConsent(new ConsentDto
+        {
+            SubjectIdentifier = subjectIdentifier,
+            ClientId = clientId,
+            ConsentedScopes = scopes,
+            ConsentedClaims = claims,
+            ConsentedAuthorizationDetailTypes = authorizationDetailsTypes
+        }, CancellationToken.None);
+    }
+
+    protected async Task GrantConsent(string authorizationGrantId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources, IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        foreach (var authorizationDetail in authorizationDetails)
+        {
+            var rawValue = JsonSerializer.SerializeToElement(authorizationDetail);
+            authorizationDetail.RawJson = rawValue;
+        }
+
+        var consentRepository = ServiceProvider.GetRequiredService<IConsentRepository>();
+        await consentRepository.CreateGrantConsent(new AuthorizationGrantConsentDto
+        {
+            AuthorizationGrantId = authorizationGrantId,
+            Scopes = scopes,
+            Resources = resources,
+            AuthorizationDetails = authorizationDetails
+        }, CancellationToken.None);
     }
 
     protected async Task<string> GetDPoPNonce(string clientId)
@@ -250,16 +286,39 @@ public abstract class BaseIntegrationTest : IClassFixture<WebApplicationFactory<
         return scopeName;
     }
 
+    protected async Task<string> AddWeatherReadAuthorizationDetailType()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<AuthorizationDbContext>();
+
+        const string authorizationDetailTypeName = "weather:read";
+        var authorizationDetailType = new AuthorizationDetailType(authorizationDetailTypeName);
+
+        await dbContext.AddAsync(authorizationDetailType);
+        await dbContext.SaveChangesAsync();
+
+        return authorizationDetailTypeName;
+    }
+
     protected async Task<Client> AddWeatherClient(string plainSecret)
     {
         var dbContext = ServiceProvider.GetRequiredService<AuthorizationDbContext>();
 
-        var weatherScope = await dbContext.Set<Scope>().SingleAsync(x => x.Name == "weather:read");
         var client = new Client("weather-api", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
-            Scopes = [weatherScope],
             ClientUri = "https://weather.authserver.dk"
         };
+
+        var weatherReadScope = await dbContext.Set<Scope>().SingleOrDefaultAsync(x => x.Name == "weather:read");
+        if (weatherReadScope is not null)
+        {
+            client.Scopes.Add(weatherReadScope);
+        }
+
+        var weatherReadAuthorizationDetailType = await dbContext.Set<AuthorizationDetailType>().SingleOrDefaultAsync(x => x.Name == "weather:read");
+        if (weatherReadAuthorizationDetailType is not null)
+        {
+            client.AuthorizationDetailTypes.Add(weatherReadAuthorizationDetailType);
+        }
 
         client.SetSecret(CryptographyHelper.HashPassword(plainSecret));
 
