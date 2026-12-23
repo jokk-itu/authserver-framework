@@ -7,24 +7,24 @@
 		<meta name="author" content="Joachim Køcher Kelsen" />
 		
 		<link href="../_app/immutable/assets/0.DJGPKz7c.css" rel="stylesheet">
-		<link rel="modulepreload" href="../_app/immutable/entry/start.8cq6wmj2.js">
-		<link rel="modulepreload" href="../_app/immutable/chunks/B_sOgRBn.js">
+		<link rel="modulepreload" href="../_app/immutable/entry/start.Df2Noo71.js">
+		<link rel="modulepreload" href="../_app/immutable/chunks/wlzDV4Qk.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/DL6eumzt.js">
-		<link rel="modulepreload" href="../_app/immutable/chunks/DjLbKaE0.js">
+		<link rel="modulepreload" href="../_app/immutable/chunks/CZk-BA21.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/kpzX8G8q.js">
-		<link rel="modulepreload" href="../_app/immutable/entry/app.BUiF-LiL.js">
+		<link rel="modulepreload" href="../_app/immutable/entry/app.BqfcwwfP.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/D-KJZai4.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/BHF9wNqu.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/D3j-uQNt.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/Dgn7VPmw.js">
-		<link rel="modulepreload" href="../_app/immutable/nodes/0.Du0yp7wM.js">
+		<link rel="modulepreload" href="../_app/immutable/nodes/0.mEknB3-O.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/CU9afjlv.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/BqRdp-zL.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/C8ARo5-T.js">
-		<link rel="modulepreload" href="../_app/immutable/chunks/DxwHOFYh.js">
+		<link rel="modulepreload" href="../_app/immutable/chunks/Dyba16pE.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/DQgLNG-F.js">
-		<link rel="modulepreload" href="../_app/immutable/nodes/2.CHN7i5Dw.js">
-		<link rel="modulepreload" href="../_app/immutable/nodes/14.BV-tJOOS.js">
+		<link rel="modulepreload" href="../_app/immutable/nodes/2.DmjaAgbU.js">
+		<link rel="modulepreload" href="../_app/immutable/nodes/14.SQ0K4VxM.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/DMOXgEdX.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/DbZgjyKz.js">
 		<link rel="modulepreload" href="../_app/immutable/chunks/CuMYCe1t.js">
@@ -38,8 +38,9 @@
         Or fine grained grants, where each grant has a small subset of privileges instead of having one large grant.</p><!--]--></div><!----> <div class="mb-8" id="specifications"><div class="inline-flex"><a class="hover:underline ref-link text-xl" href="#specifications">Specifications</a></div> <hr class="mb-4"/> <!--[--><div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 1: Specifications</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[--><td class="break-words border border-slate-200 p-4 pl-8"><a href="https://openid.net/specs/oauth-v2-grant-management.html" class="underline decoration-2 hover:decoration-openid">Grant Management</a></td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Grant Management specification</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!--]--></div><!----> <div class="mb-8" id="authorization grant"><div class="inline-flex"><a class="hover:underline ref-link text-xl" href="#authorization grant">Authorization grant</a></div> <hr class="mb-4"/> <!--[--><p>During authorization it is possible to request a new grant to be created, or reusing an existing grant by replacing or merging privileges.
         The parameters are described in table 2.</p> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 2: Authorization grant request fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">grant_id</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unique identifier of the grant. This is required if a grant is updated.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">grant_management_action</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Action to perform for the grant. Either create, merge or replace. This is optional.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <div class="p-4 my-2 rounded-lg bg-sky-700 font-medium text-cyan-200"><!--[--><!---->If the grant_management_action is not provided, then the default behaviour is creating a grant.<!--]--></div><!----><!--]--></div><!----> <div class="mb-8" id="query grant"><div class="inline-flex"><a class="hover:underline ref-link text-xl" href="#query grant">Query grant</a></div> <hr class="mb-4"/> <!--[--><p>After authorization and the grant has been created, it is possible to query the grant from an endpoint.
         It can be useful to query the grant to show its content to the end-user
-        or programmatically increase or decrease privileges on subsequent authorization requests.</p> <br/> <p>The endpoint accepts HTTP GET and an id of the grant, which is retrieved when requesting the token endpoint.
-        And an access token that requires the scope "grant_management_query" and the token must belong to the grant being queried.</p> <p>Only confidential clients are allowed to request the endpoint, as it requires client authentication.</p> <br/> <p>The request parameters are described in table 3.</p> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 3: Query grant request fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">grant_id</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unique identifier of the grant passed as a path parameter. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <p>The response parameters are described in table 4 and 5.</p> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 4: Query grant response fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">scopes</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of scope objects. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">claims</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of claim types. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">created_at</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unix time in seconds of authorization grant creation. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">updated_at</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unix time in seconds of authorization grant latest update. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 5: Query grant scope response fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">scopes</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of scopes that are allowed to be combined with the resource URI. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">resources</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of resource URIs that are allowed audiences of tokens associated with the grant. It only contains one URI. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <p>The following HTTP example shows a request to the endpoint.</p> <div class="w-full overflow-x-auto"><div class="outline-solid bg-gray-900 border-slate-600 border-4 rounded-lg my-8"><pre class="whitespace-pre p-4 flex overflow-x-auto leading-6">
+        or programmatically increase or decrease privileges on subsequent authorization requests.
+        It can also be used by resources to implement fine-grained authorization.</p> <br/> <p>The endpoint accepts HTTP GET and an id of the grant, which is retrieved when requesting the token endpoint.
+        And an access token that requires the scope "grant_management_query" and the token must belong to the grant being queried.</p> <p>Only confidential clients are allowed to request the endpoint, as it requires client authentication.</p> <br/> <p>The request parameters are described in table 3.</p> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 3: Query grant request fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">grant_id</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unique identifier of the grant passed as a path parameter. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <p>The response parameters are described in table 4 and 5.</p> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 4: Query grant response fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">scopes</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of scope objects. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">claims</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of claim types. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">authorization_details</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of authorization detail type objects. This is optional.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">created_at</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unix time in seconds of authorization grant creation. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">updated_at</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Unix time in seconds of authorization grant latest update. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <div class="w-full overflow-x-auto"><table class="border-collapse table-fixed sm:table-auto w-full text-sm"><caption class="caption-bottom">Table 5: Query grant scope response fields</caption><thead class="bg-openid"><tr><!--[--><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Name</th><th class="break-words border font-medium text-lg p-4 pl-8 pt-3 pb-3 text-left">Description</th><!--]--></tr></thead><tbody class="bg-white"><!--[--><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">scopes</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of scopes that are allowed to be combined with the resource URI. This is required.</td><!--]--><!--]--></tr><tr><!--[--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">resources</td><!--]--><!--[!--><td class="break-words border border-slate-200 p-4 pl-8">Array of resource URIs that are allowed audiences of tokens associated with the grant. It only contains one URI. This is required.</td><!--]--><!--]--></tr><!--]--></tbody></table></div><!----> <br/> <p>The following HTTP example shows a request to the endpoint.</p> <div class="w-full overflow-x-auto"><div class="outline-solid bg-gray-900 border-slate-600 border-4 rounded-lg my-8"><pre class="whitespace-pre p-4 flex overflow-x-auto leading-6">
             <code class="text-white pe-16">
                 <!--[--><!---->
 GET /connect/grants/6faccb76-08a9-4b7e-ac7d-548c773d98ab HTTP/1.1
@@ -67,6 +68,16 @@ Cache-Control: no-cache, no-store
     }
   ],
   "claims": ["name", "given_name", "address"],
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
   "created_at": 1751917809,
   "updated_at": 1751917809
 }
@@ -122,7 +133,7 @@ Cache-Control: no-cache, no-store
 			
 			<script>
 				{
-					__sveltekit_1wkafqx = {
+					__sveltekit_49uzb1 = {
 						base: new URL("..", location).pathname.slice(0, -1),
 						assets: "/authserver"
 					};
@@ -130,8 +141,8 @@ Cache-Control: no-cache, no-store
 					const element = document.currentScript.parentElement;
 
 					Promise.all([
-						import("../_app/immutable/entry/start.8cq6wmj2.js"),
-						import("../_app/immutable/entry/app.BUiF-LiL.js")
+						import("../_app/immutable/entry/start.Df2Noo71.js"),
+						import("../_app/immutable/entry/app.BqfcwwfP.js")
 					]).then(([kit, app]) => {
 						kit.start(app, element, {
 							node_ids: [0, 2, 14],
