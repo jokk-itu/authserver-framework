@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Logging;
 using AuthServer.Options;
 using AuthServer.Authorize.Abstractions;
 using AuthServer.Authentication.Abstractions;
+using AuthServer.Authorization.Abstractions;
 using AuthServer.TestIdentityProvider;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -135,6 +136,7 @@ builder.Services.AddSingleton<IDistributedCache, InMemoryCache>();
 builder.Services.AddScoped<IUserClaimService, UserClaimService>();
 builder.Services.AddScoped<IAuthenticatedUserAccessor, AuthenticatedUserAccessor>();
 builder.Services.AddScoped<IAuthenticationContextReferenceResolver, AuthenticationContextReferenceResolver>();
+builder.Services.AddScoped<IExtendedAuthorizationDetailValidator, ExtendedAuthorizationDetailValidator>();
 
 builder.Services
     .AddAuthServer()
