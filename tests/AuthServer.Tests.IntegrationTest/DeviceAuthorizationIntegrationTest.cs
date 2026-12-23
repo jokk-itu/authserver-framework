@@ -5,6 +5,7 @@ using AuthServer.Helpers;
 using AuthServer.Tests.Core;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using AuthServer.Authorization.Models;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
@@ -58,6 +59,7 @@ public class DeviceAuthorizationIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var weatherReadScope = await AddWeatherReadScope();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
         var weatherClientSecret = CryptographyHelper.GetRandomString(16);
         var weatherClient = await AddWeatherClient(weatherClientSecret);
 
@@ -67,6 +69,7 @@ public class DeviceAuthorizationIntegrationTest : BaseIntegrationTest
             .WithApplicationType(ApplicationTypeConstants.Native)
             .WithGrantTypes([GrantTypeConstants.DeviceCode])
             .WithScope([weatherReadScope, ScopeConstants.OpenId])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .WithDeviceCodeExpiration(120)
             .Post();
 
@@ -78,6 +81,11 @@ public class DeviceAuthorizationIntegrationTest : BaseIntegrationTest
             .WithCodeChallenge(proofKey.CodeChallenge)
             .WithCodeChallengeMethod(proofKey.CodeChallengeMethod)
             .WithResource([weatherClient.ClientUri!])
+            .WithAuthorizationDetails([new AuthorizationDetailDto
+            {
+                Type = weatherReadAuthorizationDetailType,
+                Locations = [weatherClient.ClientUri!]
+            }])
             .WithTokenEndpointAuthMethod(TokenEndpointAuthMethod.None)
             .Post();
 
