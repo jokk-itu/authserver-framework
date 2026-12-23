@@ -1,4 +1,5 @@
-﻿using AuthServer.Core;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Core;
 using AuthServer.Entities;
 using AuthServer.Helpers;
 using AuthServer.Repositories.Abstractions;
@@ -16,28 +17,28 @@ internal class ConsentRepository : IConsentRepository
     }
 
     /// <inheritdoc/>
-    public async Task CreateGrantConsent(string authorizationGrantId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources, CancellationToken cancellationToken)
+    public async Task CreateGrantConsent(AuthorizationGrantConsentDto authorizationGrantConsentDto, CancellationToken cancellationToken)
     {
-        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantId, cancellationToken);
-        await UpdateGrantConsent(authorizationGrant, scopes, resources, cancellationToken);
+        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantConsentDto.AuthorizationGrantId, cancellationToken);
+        await UpdateGrantConsent(authorizationGrant, authorizationGrantConsentDto, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task MergeGrantConsent(string authorizationGrantId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources, CancellationToken cancellationToken)
+    public async Task MergeGrantConsent(AuthorizationGrantConsentDto authorizationGrantConsentDto, CancellationToken cancellationToken)
     {
-        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantId, cancellationToken);
-        await UpdateGrantConsent(authorizationGrant, scopes, resources, cancellationToken);
+        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantConsentDto.AuthorizationGrantId, cancellationToken);
+        await UpdateGrantConsent(authorizationGrant, authorizationGrantConsentDto, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public async Task ReplaceGrantConsent(string authorizationGrantId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources, CancellationToken cancellationToken)
+    public async Task ReplaceGrantConsent(AuthorizationGrantConsentDto authorizationGrantConsentDto, CancellationToken cancellationToken)
     {
-        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantId, cancellationToken);
+        var authorizationGrant = await GetAuthorizationGrant(authorizationGrantConsentDto.AuthorizationGrantId, cancellationToken);
 
         authorizationGrant.AuthorizationGrantConsents.Clear();
         await _identityContext.SaveChangesAsync(cancellationToken);
 
-        await UpdateGrantConsent(authorizationGrant, scopes, resources, cancellationToken);
+        await UpdateGrantConsent(authorizationGrant, authorizationGrantConsentDto, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -46,12 +47,9 @@ internal class ConsentRepository : IConsentRepository
         return await _identityContext
             .Set<AuthorizationGrantConsent>()
             .Where(x => x.AuthorizationGrant.Id == authorizationGrantId)
-            .Include(x => x.Consent)
-            .ThenInclude(x => ((ScopeConsent)x).Scope)
-            .Include(x => x.Consent)
-            .ThenInclude(x => ((ClaimConsent)x).Claim)
-            .Include(x => x.Consent)
-            .ThenInclude(x => ((AuthorizationDetailTypeConsent)x).AuthorizationDetailType)
+            .Include(x => ((ScopeConsent)x.Consent).Scope)
+            .Include(x => ((ClaimConsent)x.Consent).Claim)
+            .Include(x => ((AuthorizationDetailTypeConsent)x.Consent).AuthorizationDetailType)
             .ToListAsync(cancellationToken);
     }
 
@@ -111,20 +109,21 @@ internal class ConsentRepository : IConsentRepository
     }
 
     /// <inheritdoc/>
-    public async Task CreateOrUpdateClientConsent(string subjectIdentifier, string clientId, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> claims, CancellationToken cancellationToken)
+    public async Task CreateOrUpdateClientConsent(ConsentDto consentDto, CancellationToken cancellationToken)
     {
-        var clientConsents = await _identityContext
-            .Set<Consent>()
-            .Where(x => x.SubjectIdentifier.Id == subjectIdentifier)
-            .Where(x => x.Client.Id == clientId)
-            .Include(x => ((ScopeConsent)x).Scope)
-            .Include(x => ((ClaimConsent)x).Claim)
-            .ToListAsync(cancellationToken);
+        var clientConsents = await GetClientConsents(consentDto.SubjectIdentifier, consentDto.ClientId, cancellationToken);
+        await UpdateScopeConsents(consentDto, clientConsents, cancellationToken);
+        await UpdateClaimConsents(consentDto, clientConsents, cancellationToken);
+        await UpdateAuthorizationDetailTypeConsents(consentDto, clientConsents, cancellationToken);
+        await _identityContext.SaveChangesAsync(cancellationToken);
+    }
 
-        var subject = (await _identityContext.FindAsync<SubjectIdentifier>([subjectIdentifier], cancellationToken))!;
-        var client = (await _identityContext.FindAsync<Client>([clientId], cancellationToken))!;
+    private async Task UpdateScopeConsents(ConsentDto consentDto, IReadOnlyCollection<Consent> clientConsents, CancellationToken cancellationToken)
+    {
+        var subject = (await _identityContext.FindAsync<SubjectIdentifier>([consentDto.SubjectIdentifier], cancellationToken))!;
+        var client = (await _identityContext.FindAsync<Client>([consentDto.ClientId], cancellationToken))!;
 
-        var scopeToAdd = scopes
+        var scopeToAdd = consentDto.ConsentedScopes
             .Where(x => clientConsents.OfType<ScopeConsent>().All(y => y.Scope.Name != x))
             .ToList();
 
@@ -138,8 +137,14 @@ internal class ConsentRepository : IConsentRepository
             var scopeConsent = new ScopeConsent(subject, client, scopeEntities.Single(x => x.Name == scope));
             await _identityContext.AddAsync(scopeConsent, cancellationToken);
         }
+    }
 
-        claims = claims.ToList();
+    private async Task UpdateClaimConsents(ConsentDto consentDto, IReadOnlyCollection<Consent> clientConsents, CancellationToken cancellationToken)
+    {
+        var subject = (await _identityContext.FindAsync<SubjectIdentifier>([consentDto.SubjectIdentifier], cancellationToken))!;
+        var client = (await _identityContext.FindAsync<Client>([consentDto.ClientId], cancellationToken))!;
+
+        var claims = consentDto.ConsentedClaims;
         var claimsToAdd = claims
             .Where(x => clientConsents.OfType<ClaimConsent>().All(y => y.Claim.Name != x))
             .ToList();
@@ -161,28 +166,50 @@ internal class ConsentRepository : IConsentRepository
             .ToList();
 
         _identityContext.RemoveRange(claimsToRemove);
-
-        await _identityContext.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task UpdateGrantConsent(AuthorizationGrant authorizationGrant, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources, CancellationToken cancellationToken)
+    private async Task UpdateAuthorizationDetailTypeConsents(ConsentDto consentDto, IReadOnlyCollection<Consent> clientConsents, CancellationToken cancellationToken)
+    {
+        var subject = (await _identityContext.FindAsync<SubjectIdentifier>([consentDto.SubjectIdentifier], cancellationToken))!;
+        var client = (await _identityContext.FindAsync<Client>([consentDto.ClientId], cancellationToken))!;
+
+        var authorizationDetailTypes = consentDto.ConsentedAuthorizationDetailTypes;
+        var authorizationDetailTypesToAdd = authorizationDetailTypes
+            .Where(x => clientConsents.OfType<AuthorizationDetailTypeConsent>().All(y => y.AuthorizationDetailType.Name != x))
+            .ToList();
+
+        var authorizationDetailTypeEntities = await _identityContext
+            .Set<AuthorizationDetailType>()
+            .Where(x => authorizationDetailTypesToAdd.Contains(x.Name))
+            .ToListAsync(cancellationToken);
+
+        foreach (var authorizationDetailType in authorizationDetailTypesToAdd)
+        {
+            var authorizationDetailTypeName = authorizationDetailTypeEntities.Single(x => x.Name == authorizationDetailType);
+            var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(subject, client, authorizationDetailTypeName);
+            await _identityContext.AddAsync(authorizationDetailTypeConsent, cancellationToken);
+        }
+    }
+
+    private async Task UpdateGrantConsent(AuthorizationGrant authorizationGrant, AuthorizationGrantConsentDto authorizationGrantConsentDto, CancellationToken cancellationToken)
     {
         var subjectIdentifier = authorizationGrant.Session.SubjectIdentifier.Id;
         var clientId = authorizationGrant.Client.Id;
         var clientConsents = await GetClientConsents(subjectIdentifier, clientId, cancellationToken);
-        AddGrantScopeClaims(authorizationGrant, clientConsents, scopes, resources);
-        AddGrantConsentClaims(authorizationGrant, clientConsents);
+        AddGrantScopeConsents(authorizationGrant, clientConsents, authorizationGrantConsentDto);
+        AddGrantClaimConsents(authorizationGrant, clientConsents);
+        AddGrantAuthorizationDetailTypeConsents(authorizationGrant, clientConsents, authorizationGrantConsentDto.AuthorizationDetails);
     }
 
-    private static void AddGrantScopeClaims(AuthorizationGrant authorizationGrant, IReadOnlyCollection<Consent> clientConsents, IReadOnlyCollection<string> scopes, IReadOnlyCollection<string> resources)
+    private static void AddGrantScopeConsents(AuthorizationGrant authorizationGrant, IReadOnlyCollection<Consent> clientConsents, AuthorizationGrantConsentDto authorizationGrantConsentDto)
     {
-        foreach (var scope in scopes)
+        foreach (var scope in authorizationGrantConsentDto.Scopes)
         {
             var scopeConsent = clientConsents
                 .OfType<ScopeConsent>()
                 .Single(x => x.Scope.Name == scope);
 
-            foreach (var resource in resources)
+            foreach (var resource in authorizationGrantConsentDto.Resources)
             {
                 var authorizationGrantScopeConsent = authorizationGrant.AuthorizationGrantConsents
                     .OfType<AuthorizationGrantScopeConsent>()
@@ -198,7 +225,7 @@ internal class ConsentRepository : IConsentRepository
         }
     }
 
-    private static void AddGrantConsentClaims(AuthorizationGrant authorizationGrant, IReadOnlyCollection<Consent> clientConsents)
+    private static void AddGrantClaimConsents(AuthorizationGrant authorizationGrant, IReadOnlyCollection<Consent> clientConsents)
     {
         var fullConsentedScopes = authorizationGrant.AuthorizationGrantConsents
             .OfType<AuthorizationGrantScopeConsent>()
@@ -229,6 +256,21 @@ internal class ConsentRepository : IConsentRepository
                 authorizationGrantClaimConsent = new AuthorizationGrantClaimConsent(claimConsent, authorizationGrant);
                 authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantClaimConsent);
             }
+        }
+    }
+
+    private static void AddGrantAuthorizationDetailTypeConsents(AuthorizationGrant authorizationGrant, IReadOnlyCollection<Consent> clientConsents, IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        foreach (var authorizationDetail in authorizationDetails)
+        {
+            var authorizationDetailTypeConsent = clientConsents
+                .OfType<AuthorizationDetailTypeConsent>()
+                .Single(x => x.AuthorizationDetailType.Name == authorizationDetail.Type);
+
+            var authorizationGrantAuthorizationDetailTypeConsent = new AuthorizationGrantAuthorizationDetailTypeConsent(
+                authorizationDetailTypeConsent, authorizationGrant, authorizationDetail.RawJson.GetRawText());
+
+            authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantAuthorizationDetailTypeConsent);
         }
     }
 
