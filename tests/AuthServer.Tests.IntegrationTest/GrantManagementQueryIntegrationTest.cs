@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Text.Json;
+using AuthServer.Authorization.Models;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
@@ -49,7 +50,7 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.UserInfo, ScopeConstants.OpenId], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.UserInfo, ScopeConstants.OpenId], [], []);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -96,7 +97,7 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId], [], []);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -148,7 +149,7 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
 
         var otherGrantId = await CreateAuthorizationCodeGrant(otherRegisterResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId], [], []);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -185,11 +186,13 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var identityProviderClient = await AddIdentityProviderClient();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
 
         var registerResponse = await RegisterEndpointBuilder
             .WithClientName("web-app")
             .WithRedirectUris(["https://webapp.authserver.dk/callback"])
             .WithScope([ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId, ScopeConstants.Profile])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .Post();
 
         await AddUser();
@@ -197,7 +200,7 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
         await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId,
-            [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId, ScopeConstants.Profile], [ClaimNameConstants.Name]);
+            [ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId, ScopeConstants.Profile], [ClaimNameConstants.Name], [weatherReadAuthorizationDetailType]);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -205,6 +208,10 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
             .WithAuthorizeUser(grantId)
             .WithCodeChallenge(proofKey.CodeChallenge)
             .WithScope([ScopeConstants.GrantManagementQuery, ScopeConstants.OpenId, ScopeConstants.Profile])
+            .WithAuthorizationDetails([new AuthorizationDetailDto
+            {
+                Type = weatherReadAuthorizationDetailType
+            }])
             .WithResource([identityProviderClient.ClientUri!])
             .Get();
 
@@ -236,13 +243,18 @@ public class GrantManagementQueryIntegrationTest : BaseIntegrationTest
         Assert.Single(getGrantResponse.Claims);
         Assert.Equal(ClaimNameConstants.Name, getGrantResponse.Claims.Single());
 
-        Assert.Single(getGrantResponse.Scopes);
+        var scopeDto = Assert.Single(getGrantResponse.Scopes);
 
-        var scopeDto = getGrantResponse.Scopes.Single();
-        Assert.Single(scopeDto.Resources);
-        Assert.Equal(DiscoveryDocument.Issuer, scopeDto.Resources.Single());
+        var resource = Assert.Single(scopeDto.Resources);
+        Assert.Equal(DiscoveryDocument.Issuer, resource);
 
         var expectedScopes = new List<string> { ScopeConstants.GrantManagementQuery, ScopeConstants.Profile, ScopeConstants.OpenId };
         Assert.Equivalent(expectedScopes, scopeDto.Scopes, strict: true);
+
+        var authorizationDetail = Assert.Single(getGrantResponse.AuthorizationDetails);
+        var authorizationDetailDto = authorizationDetail.Deserialize<AuthorizationDetailDto>();
+        Assert.NotNull(authorizationDetailDto);
+        Assert.Equal(weatherReadAuthorizationDetailType, authorizationDetailDto.Type);
+        Assert.Empty(authorizationDetailDto.Locations);
     }
 }
