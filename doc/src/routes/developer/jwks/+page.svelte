@@ -7,7 +7,8 @@
 
     let specificationHeaders: string[] = ["Name", "Description"];
     let specificationRows: RowCellDefinition[][] = [
-        [ new RowCellDefinition('JSON Web Key', 'https://datatracker.ietf.org/doc/html/rfc7517'), new RowCellDefinition('Core specification for JSON Web Key') ]
+        [ new RowCellDefinition('JSON Web Key', 'https://datatracker.ietf.org/doc/html/rfc7517'), new RowCellDefinition('Core specification for JSON Web Key') ],
+        [ new RowCellDefinition('JOSE ML-DSA', 'https://datatracker.ietf.org/doc/html/rfc9964'), new RowCellDefinition('Post-Quantum signing specification') ]
     ];
 
     let jwksHeaders: string[] = ["Name", "Description"];
@@ -25,6 +26,8 @@
 
         [ new RowCellDefinition('n'), new RowCellDefinition('The modulus value used with kty: RSA') ],
         [ new RowCellDefinition('e'), new RowCellDefinition('The exponnent value used with kty: RSA') ],
+
+        [ new RowCellDefinition('pub'), new RowCellDefinition('The public key value used with kty: AKP') ],
 
         [ new RowCellDefinition('x5c'), new RowCellDefinition('Array of one base64 certificate') ],
         [ new RowCellDefinition('x5t'), new RowCellDefinition('The SHA1 thumpbrint of the certificate') ],
@@ -78,7 +81,25 @@ Content-Type: application/json;charset=UTF-8
       "n": "0vx7agoebGcQSuuPi...",
       "e":"AQAB",
       "kid":"b3f74555-ce9f-4dd3-a3fc-9789a77580a9"
-    }
+    },
+    {
+      "kty":"AKP",
+      "use": "sig",
+      "alg": "ML-DSA-44",
+      "key_ops": ["verify"],
+      "pub": "0vx7agoebGcQSuuPi...",
+      "kid":"b3f74555-ce9f-4dd3-a3fc-9789a77580a9"
+    },
+    {
+      "kty":"RSA",
+      "use": "sig",
+      "alg": "RS256",
+      "key_ops": ["verify"],
+      "x5t": "3B3CE7C...",
+      "x5t#S256": "3612AD8F...",
+      "x5c": [ "MIIC+jCCAeKgA..." ],
+      "kid":"b3f74555-ce9f-4dd3-a3fc-9789a77580a9"
+    },
   ]
 }
         `}

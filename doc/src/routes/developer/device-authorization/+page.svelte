@@ -4,7 +4,7 @@
     import Table from "../../../components/Table.svelte";
     import { RowCellDefinition } from "../../../table";
     import CodeBlock from "../../../components/CodeBlock.svelte";
-    import { base } from "$app/paths";
+    import { resolve } from "$app/paths";
     import InformationBanner from "../../../components/InformationBanner.svelte";
 
     let specificationHeaders: string[] = ["Name", "Description"];
@@ -19,6 +19,7 @@
         [ new RowCellDefinition("nonce"), new RowCellDefinition("Cryptographically random value. This is required.") ],
         [ new RowCellDefinition("grant_id"), new RowCellDefinition("The id of a previous grant, used to merge or replace consent. This is optional.") ],
         [ new RowCellDefinition("grant_management_action"), new RowCellDefinition("The grant action performed when the end-user authenticates. This is optional.") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Fine grained authorization used by resources. This is optional.") ],
         [ new RowCellDefinition("scope"), new RowCellDefinition("Space delimited scopes. This is required.") ],
         [ new RowCellDefinition("acr_values"), new RowCellDefinition("Space delimited authentication context references. This is optional.") ],
         [ new RowCellDefinition("resource"), new RowCellDefinition("URL of protected resource that is the audience of the access token. This is required.") ],   
@@ -58,7 +59,7 @@
     </p>
     <br>
     <figure>
-        <img class="mx-auto" src="{base}/device-authorization.png" alt="device authorization flow" />
+        <img class="mx-auto" src={resolve('device-authorization.png')} alt="device authorization flow" />
         <figCaption class="text-center">Image 1: Device Authorization flow</figCaption>
     </figure>
 </Section>

@@ -100,7 +100,9 @@ public class AuthServerBuilder
             .AddScoped<IClientLogoutService, ClientLogoutService>()
             .AddScoped<ISecureRequestService, SecureRequestService>()
             .AddScoped<IDPoPService, DPoPService>()
-            .AddScoped<IScopeResourceService, ScopeResourceService>();
+            .AddScoped<IScopeResourceService, ScopeResourceService>()
+            .AddScoped<IAuthorizationDetailsValidator, AuthorizationDetailsValidator>()
+            .AddScoped<IAuthorizationDetailsParser, AuthorizationDetailsValidator>();
     }
 
     private void AddRepositories()

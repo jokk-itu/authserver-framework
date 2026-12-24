@@ -1,8 +1,11 @@
-﻿using AuthServer.Constants;
+﻿using System.Text.Json;
+using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Repositories.Abstractions;
 using AuthServer.Repositories.Models;
+using AuthServer.Tests.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,12 +23,14 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var authorizationGrant = await GetAuthorizationGrant(
             ScopeConstants.OpenId,
             "https://weather.authserver.dk",
-            ClaimNameConstants.Name);
+            ClaimNameConstants.Name,
+            AuthorizationDetailTypeConstants.OpenId);
 
         await GetAuthorizationGrant(
             ScopeConstants.Profile,
             "https://idp.authserver.dk",
-            ClaimNameConstants.Address);
+            ClaimNameConstants.Address,
+            AuthorizationDetailTypeConstants.OpenId);
 
         // Act
         var grantConsentedScopes = await consentRepository.GetGrantConsentedScopes(authorizationGrant.Id, CancellationToken.None);
@@ -48,12 +53,14 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var authorizationGrant = await GetAuthorizationGrant(
             ScopeConstants.OpenId,
             "https://weather.authserver.dk",
-            ClaimNameConstants.Name);
+            ClaimNameConstants.Name,
+            AuthorizationDetailTypeConstants.OpenId);
 
         await GetAuthorizationGrant(
             ScopeConstants.Profile,
             "https://idp.authserver.dk",
-            ClaimNameConstants.Address);
+            ClaimNameConstants.Address,
+            AuthorizationDetailTypeConstants.OpenId);
 
         // Act
         var grantConsentedClaims = await consentRepository.GetGrantConsentedClaims(authorizationGrant.Id, CancellationToken.None);
@@ -73,18 +80,20 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var authorizationGrant = await GetAuthorizationGrant(
             ScopeConstants.OpenId,
             "https://weather.authserver.dk",
-            ClaimNameConstants.Name);
+            ClaimNameConstants.Name,
+            AuthorizationDetailTypeConstants.OpenId);
 
         await GetAuthorizationGrant(
             ScopeConstants.Profile,
             "https://idp.authserver.dk",
-            ClaimNameConstants.Address);
+            ClaimNameConstants.Address,
+            AuthorizationDetailTypeConstants.Profile);
 
         // Act
         var grantConsents = await consentRepository.GetGrantConsents(authorizationGrant.Id, CancellationToken.None);
 
         // Assert
-        Assert.Equal(2, grantConsents.Count);
+        Assert.Equal(3, grantConsents.Count);
 
         var claimQuery = grantConsents.OfType<AuthorizationGrantClaimConsent>().ToList();
         Assert.Single(claimQuery);
@@ -99,6 +108,15 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
 
         var scopeConsent = (authorizationGrantScopeConsent.Consent as ScopeConsent)!;
         Assert.Equal(ScopeConstants.OpenId, scopeConsent.Scope.Name);
+
+        var authorizationDetailTypeQuery = grantConsents.OfType<AuthorizationGrantAuthorizationDetailTypeConsent>().ToList();
+        Assert.Single(authorizationDetailTypeQuery);
+        var authorizationGrantAuthorizationDetailType = authorizationDetailTypeQuery.Single();
+        var authorizationDetail = JsonSerializer.Deserialize<AuthorizationDetailDto>(authorizationGrantAuthorizationDetailType.RawValue);
+        Assert.NotNull(authorizationDetail);
+        Assert.Equal(AuthorizationDetailTypeConstants.OpenId, authorizationDetail.Type);
+        Assert.Single(authorizationDetail.Locations);
+        Assert.Equal("https://weather.authserver.dk", authorizationDetail.Locations.Single());
     }
 
     [Fact]
@@ -108,8 +126,8 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var serviceProvider = BuildServiceProvider();
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
-        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name);
-        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address);
+        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name, AuthorizationDetailTypeConstants.OpenId);
+        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address, AuthorizationDetailTypeConstants.OpenId);
 
         // Act
         var clientConsents = await consentRepository.GetClientConsentedScopes(subjectIdentifier, clientId, CancellationToken.None);
@@ -127,8 +145,8 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var serviceProvider = BuildServiceProvider();
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
-        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name);
-        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address);
+        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name, AuthorizationDetailTypeConstants.OpenId);
+        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address, AuthorizationDetailTypeConstants.OpenId);
 
         // Act
         var clientConsents = await consentRepository.GetClientConsentedClaims(subjectIdentifier, clientId, CancellationToken.None);
@@ -140,30 +158,35 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
     }
 
     [Fact]
-    public async Task GetClientConsents_TwoClientConsents_ExpectTwoClientConsents()
+    public async Task GetClientConsents_ThreeClientConsents_ExpectThreeClientConsents()
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
-        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name);
-        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address);
+        var (subjectIdentifier, clientId) = await GetClientConsent(ScopeConstants.OpenId, ClaimNameConstants.Name, AuthorizationDetailTypeConstants.OpenId);
+        await GetClientConsent(ScopeConstants.Profile, ClaimNameConstants.Address, AuthorizationDetailTypeConstants.OpenId);
 
         // Act
         var clientConsents = await consentRepository.GetClientConsents(subjectIdentifier, clientId, CancellationToken.None);
 
         // Assert
-        Assert.Equal(2, clientConsents.Count);
+        Assert.Equal(3, clientConsents.Count);
 
         var scopeConsents = clientConsents.OfType<ScopeConsent>().ToList();
         Assert.Single(scopeConsents);
         var scopeConsent = scopeConsents.Single();
         Assert.Equal(ScopeConstants.OpenId, scopeConsent.Scope.Name);
 
-        var claimQuery = clientConsents.OfType<ClaimConsent>().ToList();
-        Assert.Single(claimQuery);
-        var claimConsent = claimQuery.Single();
+        var claimConsents = clientConsents.OfType<ClaimConsent>().ToList();
+        Assert.Single(claimConsents);
+        var claimConsent = claimConsents.Single();
         Assert.Equal(ClaimNameConstants.Name, claimConsent.Claim.Name);
+
+        var authorizationDetailTypeConsents = clientConsents.OfType<AuthorizationDetailTypeConsent>().ToList();
+        Assert.Single(authorizationDetailTypeConsents);
+        var authorizationDetailTypeConsent = authorizationDetailTypeConsents.Single();
+        Assert.Equal(AuthorizationDetailTypeConstants.OpenId, authorizationDetailTypeConsent.AuthorizationDetailType.Name);
     }
 
     [Fact]
@@ -180,10 +203,14 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
 
         // Act
         await consentRepository.CreateOrUpdateClientConsent(
-            subjectIdentifier.Id,
-            client.Id,
-            [ScopeConstants.OpenId],
-            [ClaimNameConstants.Name],
+            new ConsentDto
+            {
+                SubjectIdentifier = subjectIdentifier.Id,
+                ClientId = client.Id,
+                ConsentedScopes = [ScopeConstants.OpenId],
+                ConsentedClaims = [ClaimNameConstants.Name],
+                ConsentedAuthorizationDetailTypes = [AuthorizationDetailTypeConstants.OpenId]
+            },
             CancellationToken.None);
 
         // Assert
@@ -193,7 +220,7 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
             .Where(x => x.Client.Id == client.Id)
             .ToListAsync();
 
-        Assert.Equal(2, consents.Count);
+        Assert.Equal(3, consents.Count);
 
         var scopeConsents = consents.OfType<ScopeConsent>().ToList();
         Assert.Single(scopeConsents);
@@ -204,6 +231,11 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         Assert.Single(claimConsents);
         var claimConsent = claimConsents.Single();
         Assert.Equal(ClaimNameConstants.Name, claimConsent.Claim.Name);
+
+        var authorizationDetailTypeConsents = consents.OfType<AuthorizationDetailTypeConsent>().ToList();
+        Assert.Single(authorizationDetailTypeConsents);
+        var authorizationDetailTypeConsent = authorizationDetailTypeConsents.Single();
+        Assert.Equal(AuthorizationDetailTypeConstants.OpenId, authorizationDetailTypeConsent.AuthorizationDetailType.Name);
     }
 
     [Fact]
@@ -217,13 +249,18 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var client = new Client("web-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         await AddEntity(new ScopeConsent(subjectIdentifier, client, await GetScope(ScopeConstants.Profile)));
         await AddEntity(new ClaimConsent(subjectIdentifier, client, await GetClaim(ClaimNameConstants.Birthdate)));
+        await AddEntity(new AuthorizationDetailTypeConsent(subjectIdentifier, client, await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.Profile)));
 
         // Act
         await consentRepository.CreateOrUpdateClientConsent(
-            subjectIdentifier.Id,
-            client.Id,
-            [ScopeConstants.OpenId],
-            [ClaimNameConstants.Name],
+            new ConsentDto
+            {
+                SubjectIdentifier = subjectIdentifier.Id,
+                ClientId = client.Id,
+                ConsentedScopes = [ScopeConstants.OpenId],
+                ConsentedClaims = [ClaimNameConstants.Name],
+                ConsentedAuthorizationDetailTypes = [AuthorizationDetailTypeConstants.OpenId]
+            },
             CancellationToken.None);
 
         // Assert
@@ -233,7 +270,7 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
             .Where(x => x.Client.Id == client.Id)
             .ToListAsync();
 
-        Assert.Equal(3, consents.Count);
+        Assert.Equal(5, consents.Count);
 
         Assert.Collection(
             consents.OfType<ScopeConsent>(),
@@ -244,6 +281,12 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var claimConsents = consents.OfType<ClaimConsent>().ToList();
         Assert.Single(claimConsents);
         Assert.Equal(ClaimNameConstants.Name, claimConsents.Single().Claim.Name);
+
+        Assert.Collection(
+            consents.OfType<AuthorizationDetailTypeConsent>(),
+            adtc => Assert.Equal(AuthorizationDetailTypeConstants.Profile, adtc.AuthorizationDetailType.Name),
+            adtc => Assert.Equal(AuthorizationDetailTypeConstants.OpenId, adtc.AuthorizationDetailType.Name)
+        );
     }
 
     [Fact]
@@ -254,7 +297,10 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
         var authorizationGrant = await GetAuthorizationGrant(
-            ScopeConstants.Profile, "https://idp.authserver.dk", ClaimNameConstants.Name);
+            ScopeConstants.Profile,
+            "https://idp.authserver.dk",
+            ClaimNameConstants.Name,
+            AuthorizationDetailTypeConstants.OpenId);
 
         authorizationGrant.AuthorizationGrantConsents.Clear();
 
@@ -265,11 +311,21 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         idpClient.Scopes.Add(await GetScope(ScopeConstants.Profile));
         await AddEntity(idpClient);
 
+        var authorizationDetailsDto = GetAuthorizationDetails([new AuthorizationDetailDto
+        {
+            Type = AuthorizationDetailTypeConstants.OpenId,
+            Locations = [idpClient.ClientUri!]
+        }]);
+
         // Act
         await consentRepository.CreateGrantConsent(
-            authorizationGrant.Id,
-            [ScopeConstants.Profile],
-            ["https://idp.authserver.dk"],
+            new AuthorizationGrantConsentDto
+            {
+                AuthorizationGrantId = authorizationGrant.Id,
+                Scopes = [ScopeConstants.Profile],
+                Resources = ["https://idp.authserver.dk"],
+                AuthorizationDetails = authorizationDetailsDto.AuthorizationDetails
+            },
             CancellationToken.None);
 
         // Assert
@@ -290,6 +346,16 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
 
         Assert.Single(claims);
         Assert.Single(claims, ClaimNameConstants.Name);
+
+        var authorizationDetailTypes = authorizationGrant.AuthorizationGrantConsents
+            .OfType<AuthorizationGrantAuthorizationDetailTypeConsent>()
+            .Select(x => x.Consent)
+            .OfType<AuthorizationDetailTypeConsent>()
+            .Select(x => x.AuthorizationDetailType.Name)
+            .ToList();
+
+        Assert.Single(authorizationDetailTypes);
+        Assert.Single(authorizationDetailTypes, AuthorizationDetailTypeConstants.OpenId);
     }
 
     [Fact]
@@ -300,7 +366,10 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
         var authorizationGrant = await GetAuthorizationGrant(
-            ScopeConstants.UserInfo, "https://idp.authserver.dk", ClaimNameConstants.Name);
+            ScopeConstants.UserInfo,
+            "https://idp.authserver.dk",
+            ClaimNameConstants.Name,
+            AuthorizationDetailTypeConstants.OpenId);
 
         var scopeConsent = new ScopeConsent(
             authorizationGrant.Session.SubjectIdentifier,
@@ -315,6 +384,13 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
             await GetClaim(ClaimNameConstants.FamilyName));
 
         await AddEntity(claimConsent);
+
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(
+            authorizationGrant.Session.SubjectIdentifier,
+            authorizationGrant.Client,
+            await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.Profile));
+
+        await AddEntity(authorizationDetailTypeConsent);
 
         var idpClient = new Client("idp", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
@@ -331,11 +407,23 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         weatherClient.Scopes.Add(await GetScope(ScopeConstants.UserInfo));
         await AddEntity(weatherClient);
 
+        var authorizationDetailsDto = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [weatherClient.ClientUri!]
+            }
+        ]);
+
         // Act
         await consentRepository.MergeGrantConsent(
-            authorizationGrant.Id,
-            [ScopeConstants.UserInfo, ScopeConstants.Profile],
-            ["https://idp.authserver.dk", "https://weather.authserver.dk"],
+            new AuthorizationGrantConsentDto
+            {
+                AuthorizationGrantId = authorizationGrant.Id,
+                Scopes = [ScopeConstants.UserInfo, ScopeConstants.Profile],
+                Resources = [idpClient.ClientUri!, weatherClient.ClientUri!],
+                AuthorizationDetails = authorizationDetailsDto.AuthorizationDetails
+            },
             CancellationToken.None);
 
         // Assert
@@ -359,6 +447,17 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         Assert.Equal(2, claims.Count);
         Assert.Single(claims, ClaimNameConstants.Name);
         Assert.Single(claims, ClaimNameConstants.FamilyName);
+
+        var authorizationDetailTypes = authorizationGrant.AuthorizationGrantConsents
+            .OfType<AuthorizationGrantAuthorizationDetailTypeConsent>()
+            .Select(x => x.Consent)
+            .OfType<AuthorizationDetailTypeConsent>()
+            .Select(x => x.AuthorizationDetailType.Name)
+            .ToList();
+
+        Assert.Equal(2, authorizationDetailTypes.Count);
+        Assert.Single(authorizationDetailTypes, AuthorizationDetailTypeConstants.OpenId);
+        Assert.Single(authorizationDetailTypes, AuthorizationDetailTypeConstants.Profile);
     }
 
     [Fact]
@@ -369,7 +468,10 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var consentRepository = serviceProvider.GetRequiredService<IConsentRepository>();
 
         var authorizationGrant = await GetAuthorizationGrant(
-            ScopeConstants.UserInfo, "https://idp.authserver.dk", ClaimNameConstants.FamilyName);
+            ScopeConstants.UserInfo,
+            "https://idp.authserver.dk",
+            ClaimNameConstants.FamilyName,
+            AuthorizationDetailTypeConstants.OpenId);
 
         var scopeConsent = new ScopeConsent(
             authorizationGrant.Session.SubjectIdentifier,
@@ -377,6 +479,13 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
             await GetScope(ScopeConstants.Profile));
 
         await AddEntity(scopeConsent);
+
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(
+            authorizationGrant.Session.SubjectIdentifier,
+            authorizationGrant.Client,
+            await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.Profile));
+
+        await AddEntity(authorizationDetailTypeConsent);
 
         var idpClient = new Client("idp", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
@@ -386,11 +495,23 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         idpClient.Scopes.Add(await GetScope(ScopeConstants.UserInfo));
         await AddEntity(idpClient);
 
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [idpClient.ClientUri!]
+            }
+        ]);
+
         // Act
         await consentRepository.ReplaceGrantConsent(
-            authorizationGrant.Id,
-            [ScopeConstants.Profile],
-            ["https://idp.authserver.dk"],
+            new AuthorizationGrantConsentDto
+            {
+                AuthorizationGrantId = authorizationGrant.Id,
+                Scopes = [ScopeConstants.Profile],
+                Resources = [idpClient.ClientUri!],
+                AuthorizationDetails = authorizationDetails.AuthorizationDetails
+            },
             CancellationToken.None);
 
         // Assert
@@ -411,22 +532,34 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
 
         Assert.Single(claims);
         Assert.Single(claims, ClaimNameConstants.FamilyName);
+
+        var authorizationDetailTypes = authorizationGrant.AuthorizationGrantConsents
+            .OfType<AuthorizationGrantAuthorizationDetailTypeConsent>()
+            .Select(x => x.Consent)
+            .OfType<AuthorizationDetailTypeConsent>()
+            .Select(x => x.AuthorizationDetailType.Name)
+            .ToList();
+
+        Assert.Single(authorizationDetailTypes);
+        Assert.Single(authorizationDetailTypes, AuthorizationDetailTypeConstants.Profile);
     }
 
-    private async Task<(string SubjectIdentifier, string ClientId)> GetClientConsent(string scope, string claim)
+    private async Task<(string SubjectIdentifier, string ClientId)> GetClientConsent(string scope, string claim, string authorizationDetailType)
     {
         var subjectIdentifier = new SubjectIdentifier();
         var client = new Client("web-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var scopeConsent = new ScopeConsent(subjectIdentifier, client, await GetScope(scope));
         var claimConsent = new ClaimConsent(subjectIdentifier, client, await GetClaim(claim));
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(subjectIdentifier, client, await GetAuthorizationDetailType(authorizationDetailType));
 
         await AddEntity(scopeConsent);
         await AddEntity(claimConsent);
+        await AddEntity(authorizationDetailTypeConsent);
 
         return (subjectIdentifier.Id, client.Id);
     }
 
-    private async Task<AuthorizationGrant> GetAuthorizationGrant(string scope, string resource, string claim)
+    private async Task<AuthorizationGrant> GetAuthorizationGrant(string scope, string resource, string claim, string authorizationDetailType)
     {
         var subjectIdentifier = new SubjectIdentifier();
         var session = new Session(subjectIdentifier);
@@ -441,6 +574,15 @@ public class ConsentRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTes
         var claimConsent = new ClaimConsent(subjectIdentifier, client, await GetClaim(claim));
         var authorizationGrantClaimConsent = new AuthorizationGrantClaimConsent(claimConsent, authorizationGrant);
         authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantClaimConsent);
+
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(subjectIdentifier, client, await GetAuthorizationDetailType(authorizationDetailType));
+        var rawValue = JsonSerializer.Serialize(new AuthorizationDetailDto
+        {
+            Type = authorizationDetailType,
+            Locations = [resource]
+        });
+        var authorizationGrantAuthorizationDetailTypeConsent = new AuthorizationGrantAuthorizationDetailTypeConsent(authorizationDetailTypeConsent, authorizationGrant, rawValue);
+        authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantAuthorizationDetailTypeConsent);
 
         await AddEntity(authorizationGrant);
         return authorizationGrant;

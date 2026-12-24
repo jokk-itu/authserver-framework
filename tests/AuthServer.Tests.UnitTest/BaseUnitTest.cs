@@ -1,5 +1,8 @@
 ﻿using System.Security.Cryptography;
+using System.Text.Json;
 using AuthServer.Authentication.Abstractions;
+using AuthServer.Authorization.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Authorize.Abstractions;
 using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
@@ -24,12 +27,12 @@ public abstract class BaseUnitTest
     private readonly SqliteConnection _connection;
     internal AuthorizationDbContext IdentityContext = null!;
 
-    private readonly RsaSecurityKey RsaSecurityKey = new RsaSecurityKey(RSA.Create(3072))
+    private readonly RsaSecurityKey RsaSecurityKey = new(RSA.Create(3072))
     {
         KeyId = Guid.NewGuid().ToString()
     };
 
-    private readonly ECDsaSecurityKey ECDsaSecurityKey = new ECDsaSecurityKey(ECDsa.Create())
+    private readonly ECDsaSecurityKey ECDsaSecurityKey = new(ECDsa.Create())
     {
         KeyId = Guid.NewGuid().ToString()
     };
@@ -56,6 +59,7 @@ public abstract class BaseUnitTest
 
     protected Task SaveChangesAsync() => IdentityContext.SaveChangesAsync();
     protected Task<Scope> GetScope(string name) => IdentityContext.Set<Scope>().SingleAsync(x => x.Name == name);
+    protected Task<AuthorizationDetailType> GetAuthorizationDetailType(string name) => IdentityContext.Set<AuthorizationDetailType>().SingleAsync(x => x.Name == name);
     protected Task<GrantType> GetGrantType(string name) => IdentityContext.Set<GrantType>().SingleAsync(x => x.Name == name);
     protected Task<ResponseType> GetResponseType(string name) => IdentityContext.Set<ResponseType>().SingleAsync(x => x.Name == name);
     protected Task<AuthenticationMethodReference> GetAuthenticationMethodReference(string name) => IdentityContext.Set<AuthenticationMethodReference>().SingleAsync(x => x.Name == name);
@@ -75,12 +79,13 @@ public abstract class BaseUnitTest
             options.Issuer = "https://localhost:5000";
             options.ClaimsSupported = ClaimNameConstants.SupportedEndUserClaims;
             options.GrantManagementActionsSupported = GrantManagementActionConstants.GrantManagementActions;
+            options.AuthorizationDetailsTypesSupported = AuthorizationDetailTypeConstants.AuthorizationDetailTypes;
             options.AcrValuesSupported =
                 [LevelOfAssuranceLow, LevelOfAssuranceSubstantial, LevelOfAssuranceStrict];
 
-            var supportedSigningAlgorithms = new[] { JwsAlgConstants.RsaSha256, JwsAlgConstants.EcdsaSha256 };
-            var supportedEncryptionAlgorithms = new[] { JweAlgConstants.RsaPKCS1, JweAlgConstants.EcdhEsA128KW };
-            var supportedEncryptionEncoding = new[] { JweEncConstants.Aes128CbcHmacSha256 };
+            var supportedSigningAlgorithms = JwsAlgConstants.AlgValues;
+            var supportedEncryptionAlgorithms = JweAlgConstants.AlgValues;
+            var supportedEncryptionEncoding = JweEncConstants.EncValues;
 
             options.IntrospectionEndpointAuthSigningAlgValuesSupported = supportedSigningAlgorithms;
             options.RevocationEndpointAuthSigningAlgValuesSupported = supportedSigningAlgorithms;
@@ -115,12 +120,14 @@ public abstract class BaseUnitTest
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha256),
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha384),
                 new(ECDsaSecurityKey, SigningAlg.EcdsaSha512),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa44), SigningAlg.MlDsa44),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa65), SigningAlg.MlDsa65),
+                new(MlDsaSecurityKey(MLDsaAlgorithm.MLDsa87), SigningAlg.MlDsa87),
             ];
 
             options.EncryptionKeys =
             [
                 new(RsaSecurityKey, EncryptionAlg.RsaOAEP),
-                new(RsaSecurityKey, EncryptionAlg.RsaPKCS1),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA128KW),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA192KW),
                 new(ECDsaSecurityKey, EncryptionAlg.EcdhEsA256KW)
@@ -177,6 +184,7 @@ public abstract class BaseUnitTest
         services.AddScoped<IUserClaimService, UserClaimService>();
         services.AddScoped<IAuthenticatedUserAccessor, AuthenticatedUserAccessor>();
         services.AddScoped<IAuthenticationContextReferenceResolver, AuthenticationContextReferenceResolver>();
+        services.AddScoped<IExtendedAuthorizationDetailValidator, ExtendedAuthorizationDetailValidator>();
 
         return services;
     }
@@ -192,6 +200,7 @@ public abstract class BaseUnitTest
         IdentityContext.Database.EnsureCreated();
 
         CreateAuthenticationContextReferences().GetAwaiter().GetResult();
+        CreateAuthorizationDetailTypes().GetAwaiter().GetResult();
 
         var discoveryDocument = serviceProvider.GetRequiredService<IOptionsSnapshot<DiscoveryDocument>>();
         DiscoveryDocument = discoveryDocument.Value;
@@ -210,6 +219,26 @@ public abstract class BaseUnitTest
         return serviceProvider;
     }
 
+    protected static AuthorizationDetailsDto GetAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        foreach (var authorizationDetail in authorizationDetails)
+        {
+            authorizationDetail.RawJson = JsonSerializer.SerializeToElement(authorizationDetail);
+        }
+
+        var authorizationDetailsDto = new AuthorizationDetailsDto
+        {
+            AuthorizationDetails = authorizationDetails,
+            RawJson = JsonSerializer.SerializeToElement(authorizationDetails)
+        };
+        return authorizationDetailsDto;
+    }
+
+    private static MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm))
+    {
+        KeyId = Guid.NewGuid().ToString()
+    };
+
     private async Task CreateAuthenticationContextReferences()
     {
         var authenticationContextReferenceLow = new AuthenticationContextReference(LevelOfAssuranceLow);
@@ -218,5 +247,14 @@ public abstract class BaseUnitTest
         await AddEntity(authenticationContextReferenceLow);
         await AddEntity(authenticationContextReferenceSubstantial);
         await AddEntity(authenticationContextReferenceStrict);
+    }
+
+    private async Task CreateAuthorizationDetailTypes()
+    {
+        var openidAuthorizationDetailType = new AuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        await AddEntity(openidAuthorizationDetailType);
+
+        var profileAuthorizationDetailType = new AuthorizationDetailType(AuthorizationDetailTypeConstants.Profile);
+        await AddEntity(profileAuthorizationDetailType);
     }
 }

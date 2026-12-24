@@ -40,6 +40,19 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AuthorizationDetailType",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuthorizationDetailType", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Claim",
                 columns: table => new
                 {
@@ -241,6 +254,30 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ClientAuthorizationDetailType",
+                columns: table => new
+                {
+                    AuthorizationDetailTypeId = table.Column<int>(type: "int", nullable: false),
+                    ClientId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ClientAuthorizationDetailType", x => new { x.AuthorizationDetailTypeId, x.ClientId });
+                    table.ForeignKey(
+                        name: "FK_ClientAuthorizationDetailType_AuthorizationDetailType_AuthorizationDetailTypeId",
+                        column: x => x.AuthorizationDetailTypeId,
+                        principalTable: "AuthorizationDetailType",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ClientAuthorizationDetailType_Client_ClientId",
+                        column: x => x.ClientId,
+                        principalTable: "Client",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ClientGrantType",
                 columns: table => new
                 {
@@ -321,12 +358,18 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     ConsentType = table.Column<int>(type: "int", nullable: false),
                     ClientId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     SubjectIdentifierId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    AuthorizationDetailTypeId = table.Column<int>(type: "int", nullable: true),
                     ClaimId = table.Column<int>(type: "int", nullable: true),
                     ScopeId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Consent", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Consent_AuthorizationDetailType_AuthorizationDetailTypeId",
+                        column: x => x.AuthorizationDetailTypeId,
+                        principalTable: "AuthorizationDetailType",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Consent_Claim_ClaimId",
                         column: x => x.ClaimId,
@@ -496,6 +539,7 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     ConsentId = table.Column<int>(type: "int", nullable: false),
                     AuthorizationGrantId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     ConsentType = table.Column<int>(type: "int", nullable: false),
+                    RawValue = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: true),
                     Resource = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
                 },
                 constraints: table =>
@@ -594,6 +638,7 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     SubjectActor = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     SubjectMayAct = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     ClientId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    AuthorizationDetails = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: true),
                     AuthorizationGrantId = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
@@ -737,6 +782,12 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_AuthorizationDetailType_Name",
+                table: "AuthorizationDetailType",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_AuthorizationGrant_AuthenticationContextReferenceId",
                 table: "AuthorizationGrant",
                 column: "AuthenticationContextReferenceId");
@@ -799,6 +850,11 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 column: "AuthenticationContextReferenceId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ClientAuthorizationDetailType_ClientId",
+                table: "ClientAuthorizationDetailType",
+                column: "ClientId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ClientGrantType_GrantTypeId",
                 table: "ClientGrantType",
                 column: "GrantTypeId");
@@ -822,6 +878,11 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 name: "IX_Code_DeviceCodeGrantId",
                 table: "Code",
                 column: "DeviceCodeGrantId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Consent_AuthorizationDetailTypeId",
+                table: "Consent",
+                column: "AuthorizationDetailTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Consent_ClaimId",
@@ -946,6 +1007,9 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 name: "ClientAuthenticationContextReference");
 
             migrationBuilder.DropTable(
+                name: "ClientAuthorizationDetailType");
+
+            migrationBuilder.DropTable(
                 name: "ClientGrantType");
 
             migrationBuilder.DropTable(
@@ -989,6 +1053,9 @@ namespace AuthServer.TestIdentityProvider.Migrations
 
             migrationBuilder.DropTable(
                 name: "Code");
+
+            migrationBuilder.DropTable(
+                name: "AuthorizationDetailType");
 
             migrationBuilder.DropTable(
                 name: "Claim");

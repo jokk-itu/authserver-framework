@@ -300,6 +300,28 @@ public class RegisterRequestValidatorTest : BaseUnitTest
     }
 
     [Fact]
+    public async Task Validate_InvalidAuthorizationDetailsTypes_ExpectInvalidAuthorizationDetailsTypes()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<RegisterRequest, RegisterValidatedRequest>>();
+
+        var request = new RegisterRequest
+        {
+            Method = HttpMethod.Post,
+            ClientName = "web-app",
+            AuthorizationDetailsTypes = ["invalid_authorization_details_type"]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(RegisterError.InvalidAuthorizationDetailsTypes, processResult);
+    }
+
+    [Fact]
     public async Task Validate_InvalidResponseType_ExpectInvalidResponseTypes()
     {
         // Arrange
@@ -1194,7 +1216,7 @@ public class RegisterRequestValidatorTest : BaseUnitTest
             ClientName = "web-app",
             RedirectUris = ["https://webapp.authserver.dk/callback"],
             TokenEndpointAuthSigningAlg = JwsAlgConstants.RsaSha256,
-            TokenEndpointAuthEncryptionAlg = JweAlgConstants.RsaPKCS1,
+            TokenEndpointAuthEncryptionAlg = JweAlgConstants.RsaOAEP,
             TokenEndpointAuthEncryptionEnc = "invalid_token_endpoint_auth_encryption_enc"
         };
 
@@ -1663,6 +1685,7 @@ public class RegisterRequestValidatorTest : BaseUnitTest
             ResponseTypes = [ResponseTypeConstants.Code],
             PostLogoutRedirectUris = ["https://webapp.authserver.dk/post-logout-callback"],
             Scope = [ScopeConstants.OpenId, ScopeConstants.UserInfo, ScopeConstants.OfflineAccess],
+            AuthorizationDetailsTypes = [AuthorizationDetailTypeConstants.OpenId],
             ClientUri = "https://webapp.authserver.dk",
             PolicyUri = "https://webapp.authserver.dk/policy",
             LogoUri = "https://webapp.authserver.dk/logo",
@@ -1682,16 +1705,16 @@ public class RegisterRequestValidatorTest : BaseUnitTest
             RequireDPoPBoundAccessTokens = true,
             RequestUriExpiration = 500,
             DPoPNonceExpiration = 60,
-            RequestObjectEncryptionAlg = JweAlgConstants.RsaPKCS1,
+            RequestObjectEncryptionAlg = JweAlgConstants.RsaOAEP,
             RequestObjectEncryptionEnc = JweEncConstants.Aes128CbcHmacSha256,
             RequestObjectSigningAlg = JwsAlgConstants.RsaSha256,
-            UserinfoEncryptedResponseAlg = JweAlgConstants.RsaPKCS1,
+            UserinfoEncryptedResponseAlg = JweAlgConstants.RsaOAEP,
             UserinfoEncryptedResponseEnc = JweEncConstants.Aes128CbcHmacSha256,
             UserinfoSignedResponseAlg = JwsAlgConstants.RsaSha256,
-            IdTokenEncryptedResponseAlg = JweAlgConstants.RsaPKCS1,
+            IdTokenEncryptedResponseAlg = JweAlgConstants.RsaOAEP,
             IdTokenEncryptedResponseEnc = JweEncConstants.Aes128CbcHmacSha256,
             IdTokenSignedResponseAlg = JwsAlgConstants.RsaSha256,
-            TokenEndpointAuthEncryptionAlg = JweAlgConstants.RsaPKCS1,
+            TokenEndpointAuthEncryptionAlg = JweAlgConstants.RsaOAEP,
             TokenEndpointAuthEncryptionEnc = JweEncConstants.Aes128CbcHmacSha256,
             TokenEndpointAuthSigningAlg = JwsAlgConstants.RsaSha256,
             Jwks = jwks.PublicJwks,
@@ -1715,6 +1738,7 @@ public class RegisterRequestValidatorTest : BaseUnitTest
         Assert.Equal(request.ResponseTypes, validatedRequest.Value!.ResponseTypes);
         Assert.Equal(request.PostLogoutRedirectUris, validatedRequest.Value!.PostLogoutRedirectUris);
         Assert.Equal(request.Scope, validatedRequest.Value!.Scope);
+        Assert.Equal(request.AuthorizationDetailsTypes, validatedRequest.Value!.AuthorizationDetailsTypes);
         Assert.Equal(request.ClientUri, validatedRequest.Value!.ClientUri);
         Assert.Equal(request.PolicyUri, validatedRequest.Value!.PolicyUri);
         Assert.Equal(request.LogoUri, validatedRequest.Value!.LogoUri);

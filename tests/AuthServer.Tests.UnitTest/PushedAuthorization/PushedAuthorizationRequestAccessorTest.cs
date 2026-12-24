@@ -1,6 +1,10 @@
-﻿using AuthServer.Core;
+﻿using AuthServer.Authentication.Models;
+using AuthServer.Core;
 using AuthServer.Core.Abstractions;
+using AuthServer.Enums;
 using AuthServer.Extensions;
+using AuthServer.PushedAuthorization;
+using AuthServer.TokenDecoders;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
@@ -49,6 +53,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
                     { Parameter.DPoPJkt, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value },
                     { Parameter.ClientId, value },
                     { Parameter.ClientSecret, value },
@@ -83,6 +88,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(expectedValue, request.GrantId);
         Assert.Equal(expectedValue, request.GrantManagementAction);
         Assert.Equal(expectedValue, request.DPoPJkt);
+        Assert.Equal(expectedValue, request.AuthorizationDetails);
         Assert.Equal(expectedValue, request.DPoP);
         Assert.Equal(expectedValue, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
@@ -117,6 +123,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
                     { Parameter.DPoPJkt, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.Request, value }
                 })
             }
@@ -143,6 +150,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         Assert.Equal(value, request.GrantId);
         Assert.Equal(value, request.GrantManagementAction);
         Assert.Equal(value, request.DPoPJkt);
+        Assert.Equal(value, request.AuthorizationDetails);
         Assert.Equal(value, request.DPoP);
         Assert.Equal(value, request.RequestObject);
         Assert.Empty(request.ClientAuthentications);
@@ -223,8 +231,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
                     { Parameter.Scope, value },
-                    { Parameter.AcrValues, value },
-                    { Parameter.Resource, value },
+                    { Parameter.AcrValues, value }
                 })
             }
         };
@@ -235,7 +242,6 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         // Assert
         Assert.Equal(expectedValue, request.Scope);
         Assert.Equal(expectedValue, request.AcrValues);
-        Assert.Equal(expectedValue, request.Resource);
     }
 
     [Theory]
@@ -254,8 +260,7 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
                     { Parameter.Scope, value },
-                    { Parameter.AcrValues, value },
-                    { Parameter.Resource, value },
+                    { Parameter.AcrValues, value }
                 })
             }
         };
@@ -266,6 +271,61 @@ public class PushedAuthorizationRequestAccessorTest : BaseUnitTest
         // Assert
         Assert.Equal(expectedCount, request.Scope.Count);
         Assert.Equal(expectedCount, request.AcrValues.Count);
+    }
+
+    [Fact]
+    public async Task GetRequest_CollectionParametersBody_ExpectValues()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var requestAccessor = serviceProvider.GetRequiredService<IRequestAccessor<PushedAuthorizationRequest>>();
+        var values = new StringValues(["three", "random", "values"]);
+        string[] expectedValue = ["three", "random", "values"];
+
+        var httpContext = new DefaultHttpContext
+        {
+            Request =
+            {
+                Method = "POST",
+                Form = new FormCollection(new Dictionary<string, StringValues>
+                {
+                    { Parameter.Resource, values }
+                })
+            }
+        };
+
+        // Act
+        var request = await requestAccessor.GetRequest(httpContext.Request);
+
+        // Assert
+        Assert.Equal(expectedValue, request.Resource);
+    }
+
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData(null, 0)]
+    public async Task GetRequest_CollectionParametersBody_ExpectZeroValues(string? value, int expectedCount)
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var requestAccessor = serviceProvider.GetRequiredService<IRequestAccessor<PushedAuthorizationRequest>>();
+
+        var httpContext = new DefaultHttpContext
+        {
+            Request =
+            {
+                Method = "POST",
+                Form = new FormCollection(new Dictionary<string, StringValues>
+                {
+                    { Parameter.Resource, value }
+                })
+            }
+        };
+
+        // Act
+        var request = await requestAccessor.GetRequest(httpContext.Request);
+
+        // Assert
         Assert.Equal(expectedCount, request.Resource.Count);
     }
 }

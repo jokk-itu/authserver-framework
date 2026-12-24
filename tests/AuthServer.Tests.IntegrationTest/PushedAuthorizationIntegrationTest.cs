@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Web;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Entities;
@@ -23,12 +24,14 @@ public class PushedAuthorizationIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var identityClient = await AddIdentityProviderClient();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
 
         var registerResponse = await RegisterEndpointBuilder
             .WithClientName("web-app")
             .WithRedirectUris(["https://webapp.authserver.dk/callback"])
             .WithGrantTypes([GrantTypeConstants.AuthorizationCode])
             .WithScope([ScopeConstants.UserInfo, ScopeConstants.OpenId])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .WithRequestUriExpiration(300)
             .Post();
 
@@ -38,6 +41,10 @@ public class PushedAuthorizationIntegrationTest : BaseIntegrationTest
             .WithClientId(registerResponse.ClientId)
             .WithClientSecret(registerResponse.ClientSecret!)
             .WithScope([ScopeConstants.OpenId, ScopeConstants.UserInfo])
+            .WithAuthorizationDetails([new AuthorizationDetailDto
+            {
+                Type = weatherReadAuthorizationDetailType
+            }])
             .WithResource([identityClient.ClientUri!])
             .Post();
 

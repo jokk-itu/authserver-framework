@@ -1,4 +1,6 @@
-﻿using AuthServer.Constants;
+﻿using System.Text.Json;
+using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Core.Abstractions;
 using AuthServer.DeviceAuthorization;
@@ -36,6 +38,12 @@ public class DeviceAuthorizationRequestProcessorTest : BaseUnitTest
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
 
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            }]);
+
         var validatedRequest = new DeviceAuthorizationValidatedRequest
         {
             ClientId = client.Id,
@@ -45,7 +53,8 @@ public class DeviceAuthorizationRequestProcessorTest : BaseUnitTest
             AcrValues = [ LevelOfAssuranceLow ],
             GrantManagementAction = GrantManagementActionConstants.Create,
             Resource = [ "https://api.authserver.dk" ],
-            Scope = [ ScopeConstants.OpenId, ScopeConstants.UserInfo ]
+            Scope = [ ScopeConstants.OpenId, ScopeConstants.UserInfo ],
+            AuthorizationDetails = authorizationDetails.RawJson.GetRawText()
         };
 
         // Act

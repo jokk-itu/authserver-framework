@@ -1,4 +1,7 @@
-﻿using AuthServer.Constants;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Constants;
+using AuthServer.Core;
+using AuthServer.DeviceAuthorization;
 using AuthServer.Endpoints.Abstractions;
 using AuthServer.Endpoints.Responses;
 using AuthServer.Enums;
@@ -28,6 +31,12 @@ public class DeviceAuthorizationEndpointBuilder : EndpointBuilder<DeviceAuthoriz
         ITestOutputHelper testOutputHelper)
         : base(httpClient, discoveryDocument, jwksDocument, endpointResolver, testOutputHelper)
     {
+    }
+
+    public DeviceAuthorizationEndpointBuilder WithAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        _parameters.Add(new(Parameter.AuthorizationDetails, JsonSerializer.Serialize(authorizationDetails)));
+        return this;
     }
 
     public DeviceAuthorizationEndpointBuilder WithTokenEndpointAuthMethod(

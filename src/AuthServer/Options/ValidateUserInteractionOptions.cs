@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using static AuthServer.Options.ValidateUserInteractionOptionsErrorMessage;
 
 namespace AuthServer.Options;
 
@@ -8,27 +9,27 @@ public class ValidateUserInteractionOptions : IValidateOptions<UserInteraction>
     {
         if (!string.IsNullOrEmpty(options.LoginUri) && !Uri.IsWellFormedUriString(options.LoginUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.LoginUri)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidUriLoginUri);
         }
 
         if (!string.IsNullOrEmpty(options.ConsentUri) && !Uri.IsWellFormedUriString(options.ConsentUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.ConsentUri)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidUriConsentUri);
         }
 
         if (!string.IsNullOrEmpty(options.AccountSelectionUri) && !Uri.IsWellFormedUriString(options.AccountSelectionUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.AccountSelectionUri)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidUriAccountSelectionUri);
         }
 
         if (!string.IsNullOrEmpty(options.LogoutUri) && !Uri.IsWellFormedUriString(options.LogoutUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.LogoutUri)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidUriLogoutUri);
         }
         
         if (!string.IsNullOrEmpty(options.VerificationUri) && !Uri.IsWellFormedUriString(options.VerificationUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.VerificationUri)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidUriVerificationUri);
         }
 
         return ValidateOptionsResult.Success;

@@ -1,17 +1,19 @@
-﻿using System.Net;
+﻿using AuthServer.Authorization.Models;
 using AuthServer.Constants;
-using AuthServer.Options;
 using AuthServer.Core;
+using AuthServer.Endpoints.Abstractions;
 using AuthServer.Endpoints.Responses;
+using AuthServer.Enums;
 using AuthServer.Helpers;
+using AuthServer.Options;
+using AuthServer.PushedAuthorization;
 using AuthServer.TokenDecoders;
 using AuthServer.Enums;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Web;
-using AuthServer.Endpoints.Abstractions;
-using AuthServer.PushedAuthorization;
+using Xunit.Abstractions;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
 
 namespace AuthServer.Tests.IntegrationTest.EndpointBuilders;
@@ -29,6 +31,12 @@ public class PushedAuthorizationEndpointBuilder : EndpointBuilder<PushedAuthoriz
         ITestOutputHelper testOutputHelper)
         : base(httpClient, discoveryDocument, jwksDocument, endpointResolver, testOutputHelper)
     {
+    }
+
+    public PushedAuthorizationEndpointBuilder WithAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        _parameters.Add(new(Parameter.AuthorizationDetails, JsonSerializer.Serialize(authorizationDetails)));
+        return this;
     }
 
     public PushedAuthorizationEndpointBuilder WithTokenEndpointAuthMethod(

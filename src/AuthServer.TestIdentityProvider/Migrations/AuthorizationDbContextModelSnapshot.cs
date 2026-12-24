@@ -17,7 +17,7 @@ namespace AuthServer.TestIdentityProvider.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -169,6 +169,27 @@ namespace AuthServer.TestIdentityProvider.Migrations
                             Id = 21,
                             Name = "wia"
                         });
+                });
+
+            modelBuilder.Entity("AuthServer.Entities.AuthorizationDetailType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("AuthorizationDetailType");
                 });
 
             modelBuilder.Entity("AuthServer.Entities.AuthorizationGrant", b =>
@@ -1093,6 +1114,21 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     b.ToTable("AuthorizationGrantAuthenticationMethodReference");
                 });
 
+            modelBuilder.Entity("ClientAuthorizationDetailType", b =>
+                {
+                    b.Property<int>("AuthorizationDetailTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClientId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("AuthorizationDetailTypeId", "ClientId");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("ClientAuthorizationDetailType");
+                });
+
             modelBuilder.Entity("ClientGrantType", b =>
                 {
                     b.Property<string>("ClientId")
@@ -1152,6 +1188,18 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     b.HasDiscriminator().HasValue("DeviceCodeGrant");
                 });
 
+            modelBuilder.Entity("AuthServer.Entities.AuthorizationGrantAuthorizationDetailTypeConsent", b =>
+                {
+                    b.HasBaseType("AuthServer.Entities.AuthorizationGrantConsent");
+
+                    b.Property<string>("RawValue")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.HasDiscriminator().HasValue(2);
+                });
+
             modelBuilder.Entity("AuthServer.Entities.AuthorizationGrantClaimConsent", b =>
                 {
                     b.HasBaseType("AuthServer.Entities.AuthorizationGrantConsent");
@@ -1203,6 +1251,18 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     b.HasIndex("DeviceCodeGrantId");
 
                     b.HasDiscriminator().HasValue(1);
+                });
+
+            modelBuilder.Entity("AuthServer.Entities.AuthorizationDetailTypeConsent", b =>
+                {
+                    b.HasBaseType("AuthServer.Entities.Consent");
+
+                    b.Property<int>("AuthorizationDetailTypeId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("AuthorizationDetailTypeId");
+
+                    b.HasDiscriminator().HasValue(2);
                 });
 
             modelBuilder.Entity("AuthServer.Entities.ClaimConsent", b =>
@@ -1284,6 +1344,12 @@ namespace AuthServer.TestIdentityProvider.Migrations
                 {
                     b.HasBaseType("AuthServer.Entities.ClientToken");
 
+                    b.Property<string>("AuthorizationDetails")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnName("AuthorizationDetails");
+
                     b.HasDiscriminator().HasValue(1);
                 });
 
@@ -1297,6 +1363,12 @@ namespace AuthServer.TestIdentityProvider.Migrations
             modelBuilder.Entity("AuthServer.Entities.GrantAccessToken", b =>
                 {
                     b.HasBaseType("AuthServer.Entities.GrantToken");
+
+                    b.Property<string>("AuthorizationDetails")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .HasColumnName("AuthorizationDetails");
 
                     b.HasDiscriminator().HasValue(2);
                 });
@@ -1493,6 +1565,21 @@ namespace AuthServer.TestIdentityProvider.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ClientAuthorizationDetailType", b =>
+                {
+                    b.HasOne("AuthServer.Entities.AuthorizationDetailType", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorizationDetailTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AuthServer.Entities.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ClientGrantType", b =>
                 {
                     b.HasOne("AuthServer.Entities.Client", null)
@@ -1557,6 +1644,17 @@ namespace AuthServer.TestIdentityProvider.Migrations
                         .OnDelete(DeleteBehavior.ClientCascade);
 
                     b.Navigation("DeviceCodeGrant");
+                });
+
+            modelBuilder.Entity("AuthServer.Entities.AuthorizationDetailTypeConsent", b =>
+                {
+                    b.HasOne("AuthServer.Entities.AuthorizationDetailType", "AuthorizationDetailType")
+                        .WithMany("AuthorizationDetailTypeConsents")
+                        .HasForeignKey("AuthorizationDetailTypeId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.Navigation("AuthorizationDetailType");
                 });
 
             modelBuilder.Entity("AuthServer.Entities.ClaimConsent", b =>
@@ -1630,6 +1728,11 @@ namespace AuthServer.TestIdentityProvider.Migrations
                     b.Navigation("AuthorizationGrants");
 
                     b.Navigation("ClientAuthenticationContextReferences");
+                });
+
+            modelBuilder.Entity("AuthServer.Entities.AuthorizationDetailType", b =>
+                {
+                    b.Navigation("AuthorizationDetailTypeConsents");
                 });
 
             modelBuilder.Entity("AuthServer.Entities.AuthorizationGrant", b =>

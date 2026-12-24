@@ -30,6 +30,7 @@ internal class PushedAuthorizationRequest
         Resource = authorizeRequestDto.Resource;
         ClientAuthentications = clientAuthentications;
         DPoP = dPoP;
+        AuthorizationDetails = authorizeRequestDto.AuthorizationDetails;
     }
 
     public string? IdTokenHint { get; init; }
@@ -48,6 +49,7 @@ internal class PushedAuthorizationRequest
     public string? GrantManagementAction { get; init; }
     public string? DPoPJkt { get; init; }
     public string? DPoP { get; init; }
+    public string? AuthorizationDetails { get; init; }
     public string? RequestObject { get; init; }
     public IReadOnlyCollection<string> Scope { get; init; } = [];
     public IReadOnlyCollection<string> AcrValues { get; init; } = [];

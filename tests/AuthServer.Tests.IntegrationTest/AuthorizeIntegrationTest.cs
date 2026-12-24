@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Web;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Entities;
@@ -39,7 +40,7 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.UserInfo, ScopeConstants.OpenId], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.UserInfo, ScopeConstants.OpenId], [], []);
 
         // Act
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -59,22 +60,29 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Authorize_NoPromptWithGrantAndConsent_ExpectRedirectWithAuthorizationCode()
+    public async Task Authorize_NoPromptWithGrantAndConsentAndAuthorizationDetails_ExpectRedirectWithAuthorizationCode()
     {
         // Arrange
         var identityProvider = await AddIdentityProviderClient();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
 
         var registerResponse = await RegisterEndpointBuilder
             .WithRedirectUris(["https://webapp.authserver.dk/"])
             .WithClientName("webapp")
             .WithScope([ScopeConstants.OpenId, ScopeConstants.UserInfo])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .Post();
 
         await AddUser();
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.OpenId, ScopeConstants.UserInfo], []);
+        await Consent(
+            UserConstants.SubjectIdentifier,
+            registerResponse.ClientId,
+            [ScopeConstants.OpenId, ScopeConstants.UserInfo],
+            [],
+            [weatherReadAuthorizationDetailType]);
 
         // Act
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -82,6 +90,10 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
             .WithAuthorizeUser(grantId)
             .WithScope([ScopeConstants.UserInfo, ScopeConstants.OpenId])
             .WithResource([identityProvider.ClientUri!])
+            .WithAuthorizationDetails([new AuthorizationDetailDto
+            {
+                Type = weatherReadAuthorizationDetailType
+            }])
             .Get();
 
         // Assert
@@ -107,7 +119,7 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.OpenId, ScopeConstants.UserInfo], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.OpenId, ScopeConstants.UserInfo], [], []);
 
         // Act
         var authorizeResponse = await AuthorizeEndpointBuilder

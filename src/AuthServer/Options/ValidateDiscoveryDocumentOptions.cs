@@ -1,51 +1,52 @@
 ﻿using AuthServer.Constants;
 using AuthServer.Extensions;
 using Microsoft.Extensions.Options;
+using static AuthServer.Options.ValidateDiscoveryDocumentOptionsErrorMessage;
 
 namespace AuthServer.Options;
 
-public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocument>
+internal class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocument>
 {
     public ValidateOptionsResult Validate(string? name, DiscoveryDocument options)
     {
         if (string.IsNullOrEmpty(options.Issuer))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.Issuer)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidIssuer);
         }
 
         if (!Uri.IsWellFormedUriString(options.Issuer, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.Issuer)} is not an absolute well formed uri");
+            return ValidateOptionsResult.Fail(InvalidUriIssuer);
         }
 
         if (!string.IsNullOrEmpty(options.ServiceDocumentation) && !Uri.IsWellFormedUriString(options.ServiceDocumentation, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.ServiceDocumentation)} is not an absolute well formed uri");
+            return ValidateOptionsResult.Fail(InvalidUriServiceDocumentation);
         }
 
         if (!string.IsNullOrEmpty(options.OpPolicyUri) && !Uri.IsWellFormedUriString(options.OpPolicyUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.OpPolicyUri)} is not an absolute well formed uri");
+            return ValidateOptionsResult.Fail(InvalidOpPolicyUri);
         }
 
         if (!string.IsNullOrEmpty(options.OpTosUri) && !Uri.IsWellFormedUriString(options.OpTosUri, UriKind.Absolute))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.OpTosUri)} is not an absolute well formed uri");
+            return ValidateOptionsResult.Fail(InvalidOpTosUri);
         }
 
         if (options.ClaimsSupported.Count == 0)
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.ClaimsSupported)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidClaimsSupported);
         }
 
         if (options.ScopesSupported.Count == 0)
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.ScopesSupported)} is not specified");
+            return ValidateOptionsResult.Fail(InvalidScopesSupported);
         }
 
         if (options.GrantManagementActionsSupported.IsNotSubset(GrantManagementActionConstants.GrantManagementActions))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.GrantManagementActionsSupported)} contain unknown values");
+            return ValidateOptionsResult.Fail(InvalidGrantManagementActionsSupported);
         }
 
         var tokenEndpointAuthValidation = ValidateTokenEndpointAuth(options);
@@ -72,22 +73,19 @@ public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocume
             return requestObjectValidation;
         }
 
-        var invalidRevocationSigningAlgValues = options.RevocationEndpointAuthSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidRevocationSigningAlgValues.Count != 0)
+        if (options.RevocationEndpointAuthSigningAlgValuesSupported.Count != 0 && options.RevocationEndpointAuthSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.RevocationEndpointAuthSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidRevocationSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidRevocationEndpointAuthSigningAlgValuesSupported);
         }
 
-        var invalidIntrospectionSigningAlgValues = options.IntrospectionEndpointAuthSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidIntrospectionSigningAlgValues.Count != 0)
+        if (options.IntrospectionEndpointAuthSigningAlgValuesSupported.Count != 0 && options.IntrospectionEndpointAuthSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.IntrospectionEndpointAuthSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidIntrospectionSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidIntrospectionEndpointAuthSigningAlgValuesSupported);
         }
 
-        var invalidDPoPSigningAlgValues = options.DPoPSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidDPoPSigningAlgValues.Count != 0)
+        if (options.DPoPSigningAlgValuesSupported.Count != 0 && options.DPoPSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.DPoPSigningAlgValuesSupported)} have unrecognized values {string.Join(',', invalidDPoPSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidDPoPSigningAlgValuesSupported);
         }
 
 		return ValidateOptionsResult.Success;
@@ -95,22 +93,19 @@ public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocume
 
     private static ValidateOptionsResult ValidateTokenEndpointAuth(DiscoveryDocument options)
     {
-        var invalidTokenEndpointAuthSigningAlgValues = options.TokenEndpointAuthSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidTokenEndpointAuthSigningAlgValues.Count != 0)
+        if (options.TokenEndpointAuthSigningAlgValuesSupported.Count != 0 && options.TokenEndpointAuthSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.TokenEndpointAuthSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidTokenEndpointAuthSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidTokenEndpointAuthSigningAlgValuesSupported);
         }
 
-        var invalidTokenEndpointAuthEncryptionAlgValues = options.TokenEndpointAuthEncryptionAlgValuesSupported.Where(x => !JweAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidTokenEndpointAuthEncryptionAlgValues.Count != 0)
+        if (options.TokenEndpointAuthEncryptionAlgValuesSupported.Count != 0 && options.TokenEndpointAuthEncryptionAlgValuesSupported.IsNotSubset(JweAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.TokenEndpointAuthEncryptionAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidTokenEndpointAuthEncryptionAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidTokenEndpointAuthEncryptionAlgValuesSupported);
         }
 
-        var invalidTokenEndpointAuthEncryptionEncValues = options.TokenEndpointAuthEncryptionEncValuesSupported.Where(x => !JweEncConstants.EncValues.Contains(x)).ToList();
-        if (invalidTokenEndpointAuthEncryptionEncValues.Count != 0)
+        if (options.TokenEndpointAuthEncryptionEncValuesSupported.Count != 0 && options.TokenEndpointAuthEncryptionEncValuesSupported.IsNotSubset(JweEncConstants.EncValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.TokenEndpointAuthEncryptionEncValuesSupported)}  have unrecognized values:  {string.Join(',', invalidTokenEndpointAuthEncryptionEncValues)}");
+            return ValidateOptionsResult.Fail(InvalidTokenEndpointAuthEncryptionEncValuesSupported);
         }
 
         return ValidateOptionsResult.Success;
@@ -118,22 +113,19 @@ public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocume
 
     private static ValidateOptionsResult ValidateIdToken(DiscoveryDocument options)
     {
-        var invalidIdTokenSigningAlgValues = options.IdTokenSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidIdTokenSigningAlgValues.Count != 0)
+        if (options.IdTokenSigningAlgValuesSupported.Count != 0 && options.IdTokenSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.IdTokenSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidIdTokenSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidIdTokenSigningAlgValuesSupported);
         }
 
-        var invalidIdTokenEncryptionAlgValues = options.IdTokenEncryptionAlgValuesSupported.Where(x => !JweAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidIdTokenEncryptionAlgValues.Count != 0)
+        if (options.IdTokenEncryptionAlgValuesSupported.Count != 0 && options.IdTokenEncryptionAlgValuesSupported.IsNotSubset(JweAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.IdTokenEncryptionAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidIdTokenEncryptionAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidIdTokenEncryptionAlgValuesSupported);
         }
 
-        var invalidIdTokenEncryptionEncValues = options.IdTokenEncryptionEncValuesSupported.Where(x => !JweEncConstants.EncValues.Contains(x)).ToList();
-        if (invalidIdTokenEncryptionEncValues.Count != 0)
+        if (options.IdTokenEncryptionEncValuesSupported.Count != 0 && options.IdTokenEncryptionEncValuesSupported.IsNotSubset(JweEncConstants.EncValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.IdTokenEncryptionEncValuesSupported)} have unrecognized values: {string.Join(',', invalidIdTokenEncryptionEncValues)}");
+            return ValidateOptionsResult.Fail(InvalidIdTokenEncryptionEncValuesSupported);
         }
 
         return ValidateOptionsResult.Success;
@@ -141,22 +133,19 @@ public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocume
 
     private static ValidateOptionsResult ValidateUserinfo(DiscoveryDocument options)
     {
-        var invalidUserinfoSigningAlgValues = options.UserinfoSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidUserinfoSigningAlgValues.Count != 0)
+        if (options.UserinfoSigningAlgValuesSupported.Count != 0 && options.UserinfoSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.UserinfoSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidUserinfoSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidUserinfoSigningAlgValuesSupported);
         }
 
-        var invalidUserinfoEncryptionAlgValues = options.UserinfoEncryptionAlgValuesSupported.Where(x => !JweAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidUserinfoEncryptionAlgValues.Count != 0)
+        if (options.UserinfoEncryptionAlgValuesSupported.Count != 0 && options.UserinfoEncryptionAlgValuesSupported.IsNotSubset(JweAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.UserinfoEncryptionAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidUserinfoEncryptionAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidUserinfoEncryptionAlgValuesSupported);
         }
 
-        var invalidUserinfoEncryptionEncValues = options.UserinfoEncryptionEncValuesSupported.Where(x => !JweEncConstants.EncValues.Contains(x)).ToList();
-        if (invalidUserinfoEncryptionEncValues.Count != 0)
+        if (options.UserinfoEncryptionEncValuesSupported.Count != 0 && options.UserinfoEncryptionEncValuesSupported.IsNotSubset(JweEncConstants.EncValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.UserinfoEncryptionEncValuesSupported)} have unrecognized values: {string.Join(',', invalidUserinfoEncryptionEncValues)}");
+            return ValidateOptionsResult.Fail(InvalidUserinfoEncryptionEncValuesSupported);
         }
 
         return ValidateOptionsResult.Success;
@@ -164,22 +153,19 @@ public class ValidateDiscoveryDocumentOptions : IValidateOptions<DiscoveryDocume
 
     private static ValidateOptionsResult ValidateRequestObject(DiscoveryDocument options)
     {
-        var invalidRequestObjectSigningAlgValues = options.RequestObjectSigningAlgValuesSupported.Where(x => !JwsAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidRequestObjectSigningAlgValues.Count != 0)
+        if (options.RequestObjectSigningAlgValuesSupported.Count != 0 && options.RequestObjectSigningAlgValuesSupported.IsNotSubset(JwsAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.RequestObjectSigningAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidRequestObjectSigningAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidRequestObjectSigningAlgValuesSupported);
         }
 
-        var invalidRequestObjectEncryptionAlgValues = options.RequestObjectEncryptionAlgValuesSupported.Where(x => !JweAlgConstants.AlgValues.Contains(x)).ToList();
-        if (invalidRequestObjectEncryptionAlgValues.Count != 0)
+        if (options.RequestObjectEncryptionAlgValuesSupported.Count != 0 && options.RequestObjectEncryptionAlgValuesSupported.IsNotSubset(JweAlgConstants.AlgValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.RequestObjectEncryptionAlgValuesSupported)} have unrecognized values: {string.Join(',', invalidRequestObjectEncryptionAlgValues)}");
+            return ValidateOptionsResult.Fail(InvalidRequestObjectEncryptionAlgValuesSupported);
         }
 
-        var invalidRequestObjectEncryptionEncValues = options.RequestObjectEncryptionEncValuesSupported.Where(x => !JweEncConstants.EncValues.Contains(x)).ToList();
-        if (invalidRequestObjectEncryptionEncValues.Count != 0)
+        if (options.RequestObjectEncryptionEncValuesSupported.Count != 0 && options.RequestObjectEncryptionEncValuesSupported.IsNotSubset(JweEncConstants.EncValues))
         {
-            return ValidateOptionsResult.Fail($"{nameof(options.RequestObjectEncryptionEncValuesSupported)} have unrecognized values: {string.Join(',', invalidRequestObjectEncryptionEncValues)}");
+            return ValidateOptionsResult.Fail(InvalidRequestObjectEncryptionEncValuesSupported);
         }
 
         return ValidateOptionsResult.Success;

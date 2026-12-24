@@ -52,9 +52,9 @@ public class JwtBuilder
     {
         var jwks = JsonWebKeySet.Create(privateJwks);
         var signKey = jwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
-        var encryptionKey = _jwksDocument.GetEncryptionKey(EncryptionAlg.RsaPKCS1);
+        var encryptionKey = _jwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
         var signingCredentials = new SigningCredentials(signKey, signKey.Alg);
-        var encryptingCredentials = new EncryptingCredentials(encryptionKey, JweAlgConstants.RsaPKCS1, JweEncConstants.Aes128CbcHmacSha256);
+        var encryptingCredentials = new EncryptingCredentials(encryptionKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
         var now = DateTime.UtcNow;
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {

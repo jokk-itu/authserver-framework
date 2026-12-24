@@ -1,4 +1,6 @@
-﻿using AuthServer.Authorize;
+﻿using System.Text.Json;
+using AuthServer.Authorization.Models;
+using AuthServer.Authorize;
 using AuthServer.Constants;
 using AuthServer.Core.Abstractions;
 using AuthServer.Entities;
@@ -17,7 +19,7 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
     }
 
     [Fact]
-    public async Task Process_ClientWithRequestUri_ExpectAuthorizeResponseWithAuthorizationCode()
+    public async Task Process_RequestUri_ExpectAuthorizeResponseWithAuthorizationCode()
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
@@ -27,8 +29,7 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         var session = new Session(subjectIdentifier);
         var client = new Client("web-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
-            AuthorizationCodeExpiration = 60,
-            RequireConsent = false
+            AuthorizationCodeExpiration = 60
         };
         var authorizeMessage = new AuthorizeMessage("value", DateTime.Now.AddSeconds(60), client);
         var levelOfAssurance = await GetAuthenticationContextReference(LevelOfAssuranceLow);
@@ -57,7 +58,8 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
             Nonce = CryptographyHelper.GetRandomString(16),
             ResponseType = ResponseTypeConstants.Code,
             AuthorizationGrantId = authorizationGrant.Id,
-            Scope = [ScopeConstants.OpenId]
+            Scope = [ScopeConstants.OpenId],
+            Resource = [weatherClient.ClientUri!]
         };
 
         // Act
@@ -71,6 +73,7 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         Assert.Single(authorizationGrant.Nonces);
         Assert.Single(authorizationGrant.AuthorizationCodes);
         Assert.Equal(authorizeResponse.AuthorizationCode, authorizationGrant.AuthorizationCodes.Single().RawValue);
+        Assert.Single(authorizationGrant.AuthorizationGrantConsents);
     }
 
     [Theory]
@@ -79,7 +82,7 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
     [InlineData(GrantManagementActionConstants.Create)]
     [InlineData(GrantManagementActionConstants.Replace)]
     [InlineData(GrantManagementActionConstants.Merge)]
-    public async Task Process_ClientWithConsent_ExpectAuthorizeResponseWithAuthorizationCode(string? grantManagementAction)
+    public async Task Process_GrantManagement_ExpectAuthorizeResponseWithAuthorizationCode(string? grantManagementAction)
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
@@ -95,9 +98,11 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         var authorizationGrant = new AuthorizationCodeGrant(session, client, subjectIdentifier.Id, levelOfAssurance);
         await AddEntity(authorizationGrant);
 
-        var openIdScope = await GetScope(ScopeConstants.OpenId);
-        var scopeConsent = new ScopeConsent(subjectIdentifier, client, openIdScope);
+        var scopeConsent = new ScopeConsent(subjectIdentifier, client, await GetScope(ScopeConstants.OpenId));
         await AddEntity(scopeConsent);
+
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(subjectIdentifier, client, await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
+        await AddEntity(authorizationDetailTypeConsent);
 
         var weatherClient = new Client("web-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
@@ -107,6 +112,15 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         await AddEntity(weatherClient);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [weatherClient.ClientUri!]
+            }
+        ]);
+
         var request = new AuthorizeValidatedRequest
         {
             ClientId = client.Id,
@@ -115,8 +129,9 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
             Nonce = CryptographyHelper.GetRandomString(16),
             AuthorizationGrantId = authorizationGrant.Id,
             Scope = [ScopeConstants.OpenId],
+            AuthorizationDetails = authorizationDetails.RawJson.GetRawText(),
             ResponseType = ResponseTypeConstants.Code,
-            Resource = ["https://weather.authserver.dk"],
+            Resource = [weatherClient.ClientUri!],
             GrantManagementAction = grantManagementAction,
             DPoPJkt = CryptographyHelper.GetRandomString(16)
         };
@@ -131,11 +146,13 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         Assert.Single(authorizationGrant.Nonces);
         Assert.Single(authorizationGrant.AuthorizationCodes);
         Assert.Equal(authorizeResponse.AuthorizationCode, authorizationGrant.AuthorizationCodes.Single().RawValue);
-        Assert.Single(authorizationGrant.AuthorizationGrantConsents);
+        Assert.Equal(2, authorizationGrant.AuthorizationGrantConsents.Count);
+        Assert.Single(authorizationGrant.AuthorizationGrantConsents, x => x.ConsentType == ConsentType.Scope);
+        Assert.Single(authorizationGrant.AuthorizationGrantConsents, x => x.ConsentType == ConsentType.AuthorizationDetailType);
     }
 
     [Fact]
-    public async Task Process_ClientWithConsentAndResponseTypeNone_ExpectAuthorizeResponseWithoutAuthorizationCode()
+    public async Task Process_ResponseTypeNone_ExpectAuthorizeResponseWithoutAuthorizationCode()
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
@@ -178,5 +195,8 @@ public class AuthorizeRequestProcessorTest : BaseUnitTest
         // Assert
         Assert.NotNull(authorizeResponse);
         Assert.Null(authorizeResponse.AuthorizationCode);
+        Assert.Empty(authorizationGrant.Nonces);
+        Assert.Empty(authorizationGrant.AuthorizationCodes);
+        Assert.Single(authorizationGrant.AuthorizationGrantConsents);
     }
 }

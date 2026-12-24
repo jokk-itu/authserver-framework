@@ -1,10 +1,10 @@
-﻿using System.Text.Json;
-using AuthServer.Authorization.Models;
+﻿using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Helpers;
 using AuthServer.Repositories.Abstractions;
+using AuthServer.Tests.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -77,6 +77,41 @@ public class ClientRepositoryTest(ITestOutputHelper outputHelper) : BaseUnitTest
         // Act
         var doesExist = await clientRepository.AreResourcesAuthorizedForScope(["https://localhost:5000"], [ScopeConstants.OpenId], CancellationToken.None);
         
+        // Assert
+        Assert.False(doesExist);
+    }
+
+    [Fact]
+    public async Task AreResourcesAuthorizedForAuthorizationDetailType_ClientForResourceAndAuthorizationDetailType_ExpectTrue()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var clientRepository = serviceProvider.GetRequiredService<IClientRepository>();
+
+        var client = new Client("PinguApp", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
+        {
+            ClientUri = "https://localhost:5000"
+        };
+        client.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
+        await AddEntity(client);
+
+        // Act
+        var doesExist = await clientRepository.AreResourcesAuthorizedForAuthorizationDetailType([client.ClientUri], AuthorizationDetailTypeConstants.OpenId, CancellationToken.None);
+
+        // Assert
+        Assert.True(doesExist);
+    }
+
+    [Fact]
+    public async Task AreResourcesAuthorizedForAuthorizationDetailType_NoClientForResource_ExpectFalse()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var clientRepository = serviceProvider.GetRequiredService<IClientRepository>();
+
+        // Act
+        var doesExist = await clientRepository.AreResourcesAuthorizedForAuthorizationDetailType(["https://localhost:5000"], AuthorizationDetailTypeConstants.OpenId, CancellationToken.None);
+
         // Assert
         Assert.False(doesExist);
     }

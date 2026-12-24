@@ -20,11 +20,13 @@ internal class DeviceAuthorizationRequestAccessor : IRequestAccessor<DeviceAutho
         var nonce = body.GetValue(Parameter.Nonce);
         var grantId = body.GetValue(Parameter.GrantId);
         var grantManagementAction = body.GetValue(Parameter.GrantManagementAction);
+        var authorizationDetails = body.GetValue(Parameter.AuthorizationDetails);
         var requestObject = body.GetValue(Parameter.Request);
 
         var scope = body.GetSpaceDelimitedValue(Parameter.Scope);
         var acrValues = body.GetSpaceDelimitedValue(Parameter.AcrValues);
-        var resource = body.GetSpaceDelimitedValue(Parameter.Resource);
+
+        var resource = body.GetCollectionValue(Parameter.Resource);
 
         var clientSecretBasic = httpRequest.GetClientSecretBasic();
         var clientSecretPost = body.GetClientSecretPost();
@@ -45,6 +47,7 @@ internal class DeviceAuthorizationRequestAccessor : IRequestAccessor<DeviceAutho
             GrantId = grantId,
             GrantManagementAction = grantManagementAction,
             DPoP = dPoP,
+            AuthorizationDetails = authorizationDetails,
             RequestObject = requestObject,
             Scope = scope,
             AcrValues = acrValues,

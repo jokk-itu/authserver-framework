@@ -46,7 +46,8 @@ public class PushedAuthorizationRequestProcessorTest : BaseUnitTest
             MaxAge = value,
             Nonce = value,
             State = value,
-            RedirectUri = value
+            RedirectUri = value,
+            AuthorizationDetails = value
         };
 
         // Act

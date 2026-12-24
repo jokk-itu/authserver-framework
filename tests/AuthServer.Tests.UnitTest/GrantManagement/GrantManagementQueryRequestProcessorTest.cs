@@ -1,10 +1,13 @@
-﻿using AuthServer.Constants;
+﻿using System.Text.Json;
+using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Core.Abstractions;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Extensions;
 using AuthServer.GrantManagement;
 using AuthServer.GrantManagement.Query;
+using AuthServer.Tests.Core;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AuthServer.Tests.UnitTest.GrantManagement;
@@ -32,7 +35,8 @@ public class GrantManagementQueryRequestProcessorTest : BaseUnitTest
 
         var openIdScope = await GetScope(ScopeConstants.OpenId);
         var scopeConsent = new ScopeConsent(subjectIdentifier, client, openIdScope);
-        var authorizationGrantScopeConsent = new AuthorizationGrantScopeConsent(scopeConsent, authorizationGrant, "https://weather.authserver.dk");
+        const string resourceUri = "https://weather.authserver.dk";
+        var authorizationGrantScopeConsent = new AuthorizationGrantScopeConsent(scopeConsent, authorizationGrant, resourceUri);
         authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantScopeConsent);
 
         var nameClaim = await GetClaim(ClaimNameConstants.Name);
@@ -40,8 +44,20 @@ public class GrantManagementQueryRequestProcessorTest : BaseUnitTest
         var authorizationGrantClaimConsent = new AuthorizationGrantClaimConsent(claimConsent, authorizationGrant);
         authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantClaimConsent);
 
-        await AddEntity(authorizationGrant);
+        var openIdAuthorizationDetailType = await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        var authorizationDetailTypeConsent = new AuthorizationDetailTypeConsent(subjectIdentifier, client, openIdAuthorizationDetailType);
+        var rawValue = JsonSerializer.Serialize(new AuthorizationDetailDto
+        {
+            Type = AuthorizationDetailTypeConstants.OpenId,
+            Locations = new List<string>
+            {
+                resourceUri
+            }
+        });
+        var authorizationGrantAuthorizationDetailTypeConsent = new AuthorizationGrantAuthorizationDetailTypeConsent(authorizationDetailTypeConsent, authorizationGrant, rawValue);
+        authorizationGrant.AuthorizationGrantConsents.Add(authorizationGrantAuthorizationDetailTypeConsent);
 
+        await AddEntity(authorizationGrant);
 
         var request = new GrantManagementValidatedRequest
         {
@@ -66,5 +82,8 @@ public class GrantManagementQueryRequestProcessorTest : BaseUnitTest
 
         Assert.Single(scopeDto.Resources);
         Assert.Equal(authorizationGrantScopeConsent.Resource, scopeDto.Resources.Single());
+
+        Assert.Single(grantResponse.AuthorizationDetails);
+        Assert.Equal(rawValue, grantResponse.AuthorizationDetails.Single().GetRawText());
     }
 }

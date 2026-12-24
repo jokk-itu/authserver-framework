@@ -11,6 +11,7 @@ using AuthServer.Helpers;
 using Microsoft.AspNetCore.Http.Extensions;
 using AuthServer.Constants;
 using System.Web;
+using AuthServer.Authorization.Models;
 using AuthServer.Endpoints.Abstractions;
 using AuthServer.TokenDecoders;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
@@ -37,6 +38,12 @@ public class AuthorizeEndpointBuilder : EndpointBuilder<AuthorizeEndpointBuilder
         : base(httpClient, discoveryDocument, jwksDocument, endpointResolver, testOutputHelper)
     {
         _dataProtectionProvider = dataProtectionProvider;
+    }
+
+    public AuthorizeEndpointBuilder WithAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        _parameters.Add(new(Parameter.AuthorizationDetails, JsonSerializer.Serialize(authorizationDetails)));
+        return this;
     }
 
     public AuthorizeEndpointBuilder WithResponseMode(string responseMode)

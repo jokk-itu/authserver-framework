@@ -1,7 +1,7 @@
 ﻿namespace AuthServer.Constants;
 
 /// <summary>
-/// https://datatracker.ietf.org/doc/html/rfc7518#section-5.1
+/// https://www.iana.org/assignments/jose
 /// </summary>
 public static class JweEncConstants
 {

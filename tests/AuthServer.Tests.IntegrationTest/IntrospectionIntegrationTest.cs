@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Text.Json;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Enums;
 using AuthServer.Helpers;
@@ -50,6 +51,7 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var weatherReadScope = await AddWeatherReadScope();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
         var weatherClientSecret = CryptographyHelper.GetRandomString(16);
         var weatherClient = await AddWeatherClient(weatherClientSecret);
 
@@ -58,6 +60,7 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
             .WithRedirectUris(["https://webapp.authserver.dk/callback"])
             .WithGrantTypes([GrantTypeConstants.AuthorizationCode])
             .WithScope([weatherReadScope, ScopeConstants.OpenId])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .WithRequireReferenceToken()
             .Post();
 
@@ -65,7 +68,12 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
         await AddAuthenticationContextReferences();
 
         var grantId = await CreateAuthorizationCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password]);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, [ScopeConstants.OpenId, weatherReadScope], []);
+        await Consent(
+            UserConstants.SubjectIdentifier,
+            registerResponse.ClientId,
+            [ScopeConstants.OpenId, weatherReadScope],
+            [],
+            [weatherReadAuthorizationDetailType]);
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var jwks = ClientJwkBuilder.GetClientJwks();
@@ -74,6 +82,11 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
             .WithAuthorizeUser(grantId)
             .WithCodeChallenge(proofKey.CodeChallenge)
             .WithScope([weatherReadScope, ScopeConstants.OpenId])
+            .WithAuthorizationDetails([new AuthorizationDetailDto
+            {
+                Type = weatherReadAuthorizationDetailType,
+                Locations = [weatherClient.ClientUri!]
+            }])
             .WithResource([weatherClient.ClientUri!])
             .WithDPoPJkt()
             .WithClientJwks(jwks)
@@ -180,5 +193,6 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
         Assert.Null(response.Cnf);
         Assert.Null(response.Act);
         Assert.Null(response.MayAct);
+        Assert.Null(response.AuthorizationDetails);
     }
 }

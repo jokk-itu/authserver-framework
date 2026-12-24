@@ -1,4 +1,5 @@
-﻿using AuthServer.Authorization.Abstractions;
+﻿using System.Text.Json;
+using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
 using AuthServer.Authorize;
 using AuthServer.Authorize.Abstractions;
@@ -11,6 +12,7 @@ using AuthServer.Repositories.Abstractions;
 using AuthServer.Tests.Core;
 using AuthServer.TokenDecoders;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
 
@@ -818,6 +820,158 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
     }
 
     [Fact]
+    public async Task Validate_NotSupportedResult_ExpectNotSupportedAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.RemoveAll<IExtendedAuthorizationDetailValidator>();
+        });
+        var validator = serviceProvider.GetRequiredService<
+            IRequestValidator<AuthorizeRequest, AuthorizeValidatedRequest>>();
+
+        var client = await GetClient();
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+
+        var request = new AuthorizeRequest
+        {
+            ClientId = client.Id,
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [client.ClientUri!],
+            AuthorizationDetails = "authorization_details"
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(AuthorizeError.NotSupportedAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_InvalidJsonResult_ExpectInvalidAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<
+            IRequestValidator<AuthorizeRequest, AuthorizeValidatedRequest>>();
+
+        var client = await GetClient();
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+
+        var request = new AuthorizeRequest
+        {
+            ClientId = client.Id,
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [client.ClientUri!],
+            AuthorizationDetails = "invalid_authorization_details"
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(AuthorizeError.InvalidAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForClientResult_ExpectNotAuthorizedForClientAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<
+            IRequestValidator<AuthorizeRequest, AuthorizeValidatedRequest>>();
+
+        var client = await GetClient();
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+        var resource = await GetResource();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
+        var request = new AuthorizeRequest
+        {
+            ClientId = client.Id,
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [resource.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(AuthorizeError.NotAuthorizedForClientAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForResourceResult_ExpectNotAuthorizedForResourceAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<
+            IRequestValidator<AuthorizeRequest, AuthorizeValidatedRequest>>();
+
+        var client = await GetClient();
+        client.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.Profile));
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+        var resource = await GetResource();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
+        var request = new AuthorizeRequest
+        {
+            ClientId = client.Id,
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [resource.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(AuthorizeError.NotAuthorizedForResourceAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
     public async Task Validate_InvalidMaxAge_ExpectInvalidMaxAge()
     {
         // Arrange
@@ -1289,6 +1443,15 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         var client = await GetClient();
         var resource = await GetResource();
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
         var request = new AuthorizeRequest
         {
             ClientId = client.Id,
@@ -1305,6 +1468,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
             RedirectUri = client.RedirectUris.Single().Uri,
             ResponseMode = ResponseModeConstants.FormPost,
             DPoPJkt = CryptographyHelper.GetRandomString(16),
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
             Resource = [resource.ClientUri!]
         };
 
@@ -1333,6 +1497,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         Assert.Equal(request.RedirectUri, processResult.Value!.RedirectUri);
         Assert.Equal(request.ResponseType, processResult.Value!.ResponseType);
         Assert.Equal(request.DPoPJkt, processResult.Value!.DPoPJkt);
+        Assert.Equal(request.AuthorizationDetails, processResult.Value!.AuthorizationDetails);
         Assert.Null(processResult.Value!.RequestUri);
     }
 
@@ -1360,6 +1525,15 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         const string subjectIdentifier = "subjectIdentifier";
         const string authorizationGrantId = "authorizationGrantId";
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
         var authorizeRequestDto = new AuthorizeRequestDto
         {
             ResponseMode = ResponseModeConstants.FormPost,
@@ -1373,6 +1547,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
             State = CryptographyHelper.GetRandomString(16),
             RedirectUri = client.RedirectUris.Single().Uri,
             DPoPJkt = CryptographyHelper.GetRandomString(16),
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
             Resource = [resource.ClientUri!]
         };
 
@@ -1401,6 +1576,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
                     y.State == authorizeRequestDto.State &&
                     y.ResponseType == authorizeRequestDto.ResponseType &&
                     y.DPoPJkt == authorizeRequestDto.DPoPJkt &&
+                    y.AuthorizationDetails == authorizeRequestDto.AuthorizationDetails &&
                     y.Resource == authorizeRequestDto.Resource &&
                     y.RequestUri == null), CancellationToken.None))
             .ReturnsAsync(InteractionResult.Success(subjectIdentifier, authorizationGrantId))
@@ -1430,6 +1606,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         Assert.Equal(authorizeRequestDto.RedirectUri, processResult.Value!.RedirectUri);
         Assert.Equal(authorizeRequestDto.ResponseType, processResult.Value!.ResponseType);
         Assert.Equal(authorizeRequestDto.DPoPJkt, processResult.Value!.DPoPJkt);
+        Assert.Equal(authorizeRequestDto.AuthorizationDetails, processResult.Value!.AuthorizationDetails);
         Assert.Equal(authorizeRequestDto.Resource, processResult.Value!.Resource);
         Assert.Null(processResult.Value!.RequestUri);
     }
@@ -1455,6 +1632,15 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         const string subjectIdentifier = "subjectIdentifier";
         const string authorizationGrantId = "authorizationGrantId";
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
         var authorizeRequestDto = new AuthorizeRequestDto
         {
             ResponseMode = ResponseModeConstants.FormPost,
@@ -1468,6 +1654,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
             State = CryptographyHelper.GetRandomString(16),
             RedirectUri = client.RedirectUris.Single().Uri,
             DPoPJkt = CryptographyHelper.GetRandomString(16),
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
             Resource = [resource.ClientUri!]
         };
 
@@ -1496,6 +1683,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
                     y.State == authorizeRequestDto.State &&
                     y.ResponseType == authorizeRequestDto.ResponseType &&
                     y.DPoPJkt == authorizeRequestDto.DPoPJkt &&
+                    y.AuthorizationDetails == authorizeRequestDto.AuthorizationDetails &&
                     y.Resource == authorizeRequestDto.Resource &&
                     y.RequestUri == null), CancellationToken.None))
             .ReturnsAsync(InteractionResult.Success(subjectIdentifier, authorizationGrantId))
@@ -1525,6 +1713,7 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         Assert.Equal(authorizeRequestDto.RedirectUri, processResult.Value!.RedirectUri);
         Assert.Equal(authorizeRequestDto.ResponseType, processResult.Value!.ResponseType);
         Assert.Equal(authorizeRequestDto.DPoPJkt, processResult.Value!.DPoPJkt);
+        Assert.Equal(authorizeRequestDto.AuthorizationDetails, processResult.Value!.AuthorizationDetails);
         Assert.Equal(authorizeRequestDto.Resource, processResult.Value!.Resource);
         Assert.Null(processResult.Value!.RequestUri);
     }
@@ -1537,17 +1726,11 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         };
         var redirectUri = new RedirectUri("https://webapp.authserver.dk/callback", client);
         
-        var openIdScope = await GetScope(ScopeConstants.OpenId);
-        client.Scopes.Add(openIdScope);
-        
-        var grantType = await GetGrantType(GrantTypeConstants.AuthorizationCode);
-        client.GrantTypes.Add(grantType);
-
-        var codeResponseType = await GetResponseType(ResponseTypeConstants.Code);
-        client.ResponseTypes.Add(codeResponseType);
-
-        var noneResponseType = await GetResponseType(ResponseTypeConstants.None);
-        client.ResponseTypes.Add(noneResponseType);
+        client.Scopes.Add(await GetScope(ScopeConstants.OpenId));
+        client.GrantTypes.Add(await GetGrantType(GrantTypeConstants.AuthorizationCode));
+        client.ResponseTypes.Add(await GetResponseType(ResponseTypeConstants.Code));
+        client.ResponseTypes.Add(await GetResponseType(ResponseTypeConstants.None));
+        client.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
 
         await AddEntity(redirectUri);
 
@@ -1560,8 +1743,8 @@ public class AuthorizeRequestValidatorTest : BaseUnitTest
         {
             ClientUri = "https://weather.authserver.dk"
         };
-        var openIdScope = await GetScope(ScopeConstants.OpenId);
-        resource.Scopes.Add(openIdScope);
+        resource.Scopes.Add(await GetScope(ScopeConstants.OpenId));
+        resource.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
         await AddEntity(resource);
 
         return resource;

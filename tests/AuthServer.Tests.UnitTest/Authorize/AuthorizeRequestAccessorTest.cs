@@ -42,6 +42,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
                     { Parameter.Request, value },
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
+                    { Parameter.AuthorizationDetails, value },
                     { Parameter.DPoPJkt, value }
                 })
             }
@@ -69,6 +70,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
         Assert.Equal(expectedValue, request.GrantId);
         Assert.Equal(expectedValue, request.GrantManagementAction);
         Assert.Equal(expectedValue, request.DPoPJkt);
+        Assert.Equal(expectedValue, request.AuthorizationDetails);
     }
 
     [Theory]
@@ -104,7 +106,8 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
                     { Parameter.Request, value },
                     { Parameter.GrantId, value },
                     { Parameter.GrantManagementAction, value },
-                    { Parameter.DPoPJkt, value }
+                    { Parameter.DPoPJkt, value },
+                    { Parameter.AuthorizationDetails, value }
                 })
             }
         };
@@ -131,6 +134,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
         Assert.Equal(expectedValue, request.GrantId);
         Assert.Equal(expectedValue, request.GrantManagementAction);
         Assert.Equal(expectedValue, request.DPoPJkt);
+        Assert.Equal(expectedValue, request.AuthorizationDetails);
     }
 
     [Fact]
@@ -293,7 +297,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, values },
+                    { Parameter.Resource, values }
                 })
             }
         };
@@ -321,7 +325,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
                 Method = "GET",
                 Query = new QueryCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, value },
+                    { Parameter.Resource, value }
                 })
             }
         };
@@ -349,7 +353,7 @@ public class AuthorizeRequestAccessorTest(ITestOutputHelper outputHelper) : Base
                 Method = "POST",
                 Form = new FormCollection(new Dictionary<string, StringValues>
                 {
-                    { Parameter.Resource, value },
+                    { Parameter.Resource, value }
                 })
             }
         };

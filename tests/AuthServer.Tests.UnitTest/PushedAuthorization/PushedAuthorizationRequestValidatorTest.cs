@@ -1,4 +1,5 @@
-﻿using AuthServer.Authentication.Models;
+﻿using System.Text.Json;
+using AuthServer.Authentication.Models;
 using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
 using AuthServer.Constants;
@@ -10,6 +11,7 @@ using AuthServer.PushedAuthorization;
 using AuthServer.Tests.Core;
 using AuthServer.TokenDecoders;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
 
@@ -609,6 +611,174 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
         // Arrange
         Assert.False(processResult.IsSuccess);
         Assert.Equal(PushedAuthorizationError.InvalidResource, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotSupportedResult_ExpectNotSupportedAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.RemoveAll<IExtendedAuthorizationDetailValidator>();
+        });
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<PushedAuthorizationRequest, PushedAuthorizationValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(16);
+        var client = await GetClient(plainSecret);
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+
+        var request = new PushedAuthorizationRequest
+        {
+            ClientAuthentications =
+            [
+                new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, client.Id, plainSecret)
+            ],
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [client.ClientUri!],
+            AuthorizationDetails = "authorization_details"
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(PushedAuthorizationError.NotSupportedAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_InvalidJsonResult_ExpectInvalidAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<PushedAuthorizationRequest, PushedAuthorizationValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(16);
+        var client = await GetClient(plainSecret);
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+
+        var request = new PushedAuthorizationRequest
+        {
+            ClientAuthentications =
+            [
+                new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, client.Id, plainSecret)
+            ],
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [client.ClientUri!],
+            AuthorizationDetails = "invalid_authorization_details"
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(PushedAuthorizationError.InvalidAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForClientResult_ExpectNotAuthorizedForClientAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<PushedAuthorizationRequest, PushedAuthorizationValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(16);
+        var client = await GetClient(plainSecret);
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+        var resource = await GetResource();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
+        var request = new PushedAuthorizationRequest
+        {
+            ClientAuthentications =
+            [
+                new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, client.Id, plainSecret)
+            ],
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [resource.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(PushedAuthorizationError.NotAuthorizedForClientAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForResourceResult_ExpectNotAuthorizedForResourceAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider
+            .GetRequiredService<IRequestValidator<PushedAuthorizationRequest, PushedAuthorizationValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(16);
+        var client = await GetClient(plainSecret);
+        client.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.Profile));
+        var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
+        var resource = await GetResource();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
+        var request = new PushedAuthorizationRequest
+        {
+            ClientAuthentications =
+            [
+                new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, client.Id, plainSecret)
+            ],
+            State = CryptographyHelper.GetRandomString(16),
+            ResponseType = ResponseTypeConstants.Code,
+            Nonce = Guid.NewGuid().ToString(),
+            CodeChallengeMethod = proofKey.CodeChallengeMethod,
+            CodeChallenge = proofKey.CodeChallenge,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [resource.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(PushedAuthorizationError.NotAuthorizedForResourceAuthorizationDetails, processResult.Error);
     }
 
     [Fact]
@@ -1221,6 +1391,15 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
             [AuthenticationMethodReferenceConstants.Password],
             authorizationGrant.AuthenticationContextReference.Name);
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
         var request = new PushedAuthorizationRequest
         {
             ClientAuthentications =
@@ -1245,7 +1424,8 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
             GrantId = authorizationGrant.Id,
             GrantManagementAction = GrantManagementActionConstants.Replace,
             DPoP = dPoP,
-            DPoPJkt = dPoPJkt 
+            DPoPJkt = dPoPJkt,
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
         };
 
         // Act
@@ -1275,6 +1455,7 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
         Assert.Equal(request.GrantId, processResult.Value!.GrantId);
         Assert.Equal(request.GrantManagementAction, processResult.Value!.GrantManagementAction);
         Assert.Equal(request.DPoPJkt, processResult.Value!.DPoPJkt);
+        Assert.Equal(request.AuthorizationDetails, processResult.Value!.AuthorizationDetails);
     }
 
     [Fact]
@@ -1385,6 +1566,15 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
 
         var resource = await GetResource();
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [resource.ClientUri!]
+            }
+        };
+
         const string requestObject = "requestObject";
         var authorizeRequestDto = new AuthorizeRequestDto
         {
@@ -1406,7 +1596,8 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
             RedirectUri = client.RedirectUris.Single().Uri,
             GrantId = authorizationGrant.Id,
             GrantManagementAction = GrantManagementActionConstants.Replace,
-            DPoPJkt = dPoPJkt
+            DPoPJkt = dPoPJkt,
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails)
         };
 
         secureRequestService
@@ -1453,6 +1644,7 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
         Assert.Equal(authorizeRequestDto.GrantId, processResult.Value!.GrantId);
         Assert.Equal(authorizeRequestDto.GrantManagementAction, processResult.Value!.GrantManagementAction);
         Assert.Equal(authorizeRequestDto.DPoPJkt, processResult.Value!.DPoPJkt);
+        Assert.Equal(authorizeRequestDto.AuthorizationDetails, processResult.Value!.AuthorizationDetails);
     }
 
     private async Task<Client> GetClient(string plainSecret)
@@ -1463,6 +1655,7 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
         client.Scopes.Add(await GetScope(ScopeConstants.OpenId));
         client.ResponseTypes.Add(await GetResponseType(ResponseTypeConstants.None));
         client.ResponseTypes.Add(await GetResponseType(ResponseTypeConstants.Code));
+        client.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
         var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
         client.SetSecret(hashedSecret);
         await AddEntity(client);
@@ -1490,6 +1683,7 @@ public class PushedAuthorizationRequestValidatorTest : BaseUnitTest
             ClientUri = "https://weather.authserver.dk"
         };
         resource.Scopes.Add(await GetScope(ScopeConstants.OpenId));
+        resource.AuthorizationDetailTypes.Add(await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId));
         await AddEntity(resource);
 
         return resource;

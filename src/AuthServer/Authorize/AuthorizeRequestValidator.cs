@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using AuthServer.Authorization;
 using AuthServer.Authorization.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Authorize.Abstractions;
 using AuthServer.Cache.Abstractions;
 using AuthServer.Cache.Entities;
@@ -22,6 +24,7 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
     private readonly IAuthorizeInteractionService _authorizeInteractionService;
     private readonly ISecureRequestService _secureRequestService;
     private readonly IMetricService _metricService;
+    private readonly IAuthorizationDetailsValidator _authorizationDetailsValidator;
 
     public AuthorizeRequestValidator(
         ICachedClientStore cachedClientStore,
@@ -32,13 +35,15 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
         INonceRepository nonceRepository,
         IClientRepository clientRepository,
         IAuthorizationGrantRepository authorizationGrantRepository,
-        IMetricService metricService)
+        IMetricService metricService,
+        IAuthorizationDetailsValidator authorizationDetailsValidator)
         : base(nonceRepository, serverTokenDecoder, discoveryDocumentOptions, authorizationGrantRepository, clientRepository)
     {
         _cachedClientStore = cachedClientStore;
         _authorizeInteractionService = authorizeInteractionService;
         _secureRequestService = secureRequestService;
         _metricService = metricService;
+        _authorizationDetailsValidator = authorizationDetailsValidator;
     }
 
     public async Task<ProcessResult<AuthorizeValidatedRequest, ProcessError>> Validate(AuthorizeRequest request,
@@ -146,6 +151,21 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
         return null;
     }
 
+    private static ProcessError? ValidateCodeChallenge(AuthorizeRequest request)
+    {
+        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, request.ResponseType))
+        {
+            return AuthorizeError.InvalidCodeChallengeMethod;
+        }
+
+        if (!HasValidCodeChallenge(request.CodeChallenge, request.ResponseType))
+        {
+            return AuthorizeError.InvalidCodeChallenge;
+        }
+
+        return null;
+    }
+
     private async Task<ProcessResult<AuthorizeRequest, ProcessError>> SubstituteRequestObject(AuthorizeRequest request, CancellationToken cancellationToken)
     {
         var newRequest = await _secureRequestService.GetRequestByObject(request.RequestObject!, request.ClientId!, ClientTokenAudience.AuthorizationEndpoint, cancellationToken);
@@ -213,29 +233,16 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
             return AuthorizeError.ReplayNonce;
         }
 
-        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, request.ResponseType))
+        var codeChallengeError = ValidateCodeChallenge(request);
+        if (codeChallengeError is not null)
         {
-            return AuthorizeError.InvalidCodeChallengeMethod;
+            return codeChallengeError;
         }
 
-        if (!HasValidCodeChallenge(request.CodeChallenge, request.ResponseType))
+        var authorizationError = await ValidateAuthorizationParameters(request, cachedClient, cancellationToken);
+        if (authorizationError is not null)
         {
-            return AuthorizeError.InvalidCodeChallenge;
-        }
-
-        if (!HasValidScope(request.Scope))
-        {
-            return AuthorizeError.InvalidOpenIdScope;
-        }
-
-        if (!HasAuthorizedScope(request.Scope, cachedClient))
-        {
-            return AuthorizeError.UnauthorizedScope;
-        }
-
-        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
-        {
-            return AuthorizeError.InvalidResource;
+            return authorizationError;
         }
 
         if (!HasValidMaxAge(request.MaxAge))
@@ -271,6 +278,39 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
         if (!HasValidDPoP(request.DPoPJkt, null, cachedClient.RequireDPoPBoundAccessTokens, request.ResponseType))
         {
             return AuthorizeError.InvalidDPoPJkt;
+        }
+
+        return null;
+    }
+
+    private async Task<ProcessError?> ValidateAuthorizationParameters(AuthorizeRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
+    {
+        if (!HasValidScope(request.Scope))
+        {
+            return AuthorizeError.InvalidOpenIdScope;
+        }
+
+        if (!HasAuthorizedScope(request.Scope, cachedClient))
+        {
+            return AuthorizeError.UnauthorizedScope;
+        }
+
+        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
+        {
+            return AuthorizeError.InvalidResource;
+        }
+
+        var authorizationDetailsValidationResult = await _authorizationDetailsValidator.ValidateAuthorizationDetails(request.AuthorizationDetails, cachedClient.Id, cancellationToken);
+        if (!authorizationDetailsValidationResult.IsValid)
+        {
+            return authorizationDetailsValidationResult.Error switch
+            {
+                AuthorizationDetailsError.NotSupported => AuthorizeError.NotSupportedAuthorizationDetails,
+                AuthorizationDetailsError.Invalid => AuthorizeError.InvalidAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForClient => AuthorizeError.NotAuthorizedForClientAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForResource => AuthorizeError.NotAuthorizedForResourceAuthorizationDetails,
+                _ => throw new SwitchExpressionException(authorizationDetailsValidationResult.Error)
+            };
         }
 
         return null;
@@ -332,7 +372,8 @@ internal class AuthorizeRequestValidator : BaseAuthorizeValidator, IRequestValid
             Nonce = request.Nonce,
             RedirectUri = request.RedirectUri,
             RequestUri = request.RequestUri,
-            DPoPJkt = request.DPoPJkt
+            DPoPJkt = request.DPoPJkt,
+            AuthorizationDetails = request.AuthorizationDetails
         };
     }
 }

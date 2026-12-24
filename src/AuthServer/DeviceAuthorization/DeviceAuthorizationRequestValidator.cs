@@ -3,6 +3,7 @@ using AuthServer.Authorization;
 using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
 using AuthServer.Cache.Abstractions;
+using AuthServer.Cache.Entities;
 using AuthServer.Core.Abstractions;
 using AuthServer.Core.Request;
 using AuthServer.Options;
@@ -10,6 +11,7 @@ using AuthServer.Repositories.Abstractions;
 using AuthServer.TokenDecoders;
 using AuthServer.TokenDecoders.Abstractions;
 using Microsoft.Extensions.Options;
+using System.Runtime.CompilerServices;
 
 namespace AuthServer.DeviceAuthorization;
 
@@ -19,6 +21,7 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
     private readonly IClientAuthenticationService _clientAuthenticationService;
     private readonly ISecureRequestService _secureRequestService;
     private readonly IDPoPService _dPoPService;
+    private readonly IAuthorizationDetailsValidator _authorizationDetailsValidator;
 
     public DeviceAuthorizationRequestValidator(
         ICachedClientStore cachedClientStore,
@@ -29,13 +32,15 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
         ISecureRequestService secureRequestService,
         IAuthorizationGrantRepository authorizationGrantRepository,
         IClientRepository clientRepository,
-        IDPoPService dPoPService)
+        IDPoPService dPoPService,
+        IAuthorizationDetailsValidator authorizationDetailsValidator)
         : base(nonceRepository, serverTokenDecoder, discoveryDocumentOptions, authorizationGrantRepository, clientRepository)
     {
         _cachedClientStore = cachedClientStore;
         _clientAuthenticationService = clientAuthenticationService;
         _secureRequestService = secureRequestService;
         _dPoPService = dPoPService;
+        _authorizationDetailsValidator = authorizationDetailsValidator;
     }
 
     public async Task<ProcessResult<DeviceAuthorizationValidatedRequest, ProcessError>> Validate(DeviceAuthorizationRequest request, CancellationToken cancellationToken)
@@ -85,29 +90,16 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
             return DeviceAuthorizationError.ReplayNonce;
         }
 
-        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, null))
+        var codeChallengeError = ValidateCodeChallenge(request);
+        if (codeChallengeError is not null)
         {
-            return DeviceAuthorizationError.InvalidCodeChallengeMethod;
+            return codeChallengeError;
         }
 
-        if (!HasValidCodeChallenge(request.CodeChallenge, null))
+        var authorizationError = await ValidateAuthorizationParameters(request, cachedClient, cancellationToken);
+        if (authorizationError is not null)
         {
-            return DeviceAuthorizationError.InvalidCodeChallenge;
-        }
-
-        if (!HasValidScope(request.Scope))
-        {
-            return DeviceAuthorizationError.InvalidOpenIdScope;
-        }
-
-        if (!HasAuthorizedScope(request.Scope, cachedClient))
-        {
-            return DeviceAuthorizationError.UnauthorizedScope;
-        }
-
-        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
-        {
-            return DeviceAuthorizationError.InvalidResource;
+            return authorizationError;
         }
         
         if (!HasValidAcrValues(request.AcrValues))
@@ -125,6 +117,78 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
             return DeviceAuthorizationError.InvalidGrantId;
         }
 
+        var dPoPValidationProcessResult = await ValidateDPoP(request, cachedClient, cancellationToken);
+        if (!dPoPValidationProcessResult.IsSuccess)
+        {
+            return dPoPValidationProcessResult.Error!;
+        }
+
+        return new DeviceAuthorizationValidatedRequest
+        {
+            ClientId = clientAuthenticationResult.ClientId,
+            AuthorizationGrantId = request.GrantId,
+            GrantManagementAction = request.GrantManagementAction,
+            CodeChallenge = request.CodeChallenge!,
+            CodeChallengeMethod = request.CodeChallengeMethod!,
+            Nonce = request.Nonce!,
+            DPoPJkt = dPoPValidationProcessResult.Value!.DPoPJkt,
+            AuthorizationDetails = request.AuthorizationDetails,
+            Scope = request.Scope,
+            Resource = request.Resource,
+            AcrValues = request.AcrValues
+        };
+    }
+
+    private static ProcessError? ValidateCodeChallenge(DeviceAuthorizationRequest request)
+    {
+        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, null))
+        {
+            return DeviceAuthorizationError.InvalidCodeChallengeMethod;
+        }
+
+        if (!HasValidCodeChallenge(request.CodeChallenge, null))
+        {
+            return DeviceAuthorizationError.InvalidCodeChallenge;
+        }
+
+        return null;
+    }
+
+    private async Task<ProcessError?> ValidateAuthorizationParameters(DeviceAuthorizationRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
+    {
+        if (!HasValidScope(request.Scope))
+        {
+            return DeviceAuthorizationError.InvalidOpenIdScope;
+        }
+
+        if (!HasAuthorizedScope(request.Scope, cachedClient))
+        {
+            return DeviceAuthorizationError.UnauthorizedScope;
+        }
+
+        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
+        {
+            return DeviceAuthorizationError.InvalidResource;
+        }
+
+        var authorizationDetailsValidationResult = await _authorizationDetailsValidator.ValidateAuthorizationDetails(request.AuthorizationDetails, cachedClient.Id, cancellationToken);
+        if (!authorizationDetailsValidationResult.IsValid)
+        {
+            return authorizationDetailsValidationResult.Error switch
+            {
+                AuthorizationDetailsError.NotSupported => DeviceAuthorizationError.NotSupportedAuthorizationDetails,
+                AuthorizationDetailsError.Invalid => DeviceAuthorizationError.InvalidAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForClient => DeviceAuthorizationError.NotAuthorizedForClientAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForResource => DeviceAuthorizationError.NotAuthorizedForResourceAuthorizationDetails,
+                _ => throw new SwitchExpressionException(authorizationDetailsValidationResult.Error)
+            };
+        }
+
+        return null;
+    }
+
+    private async Task<ProcessResult<DPoPValidationResult, ProcessError>> ValidateDPoP(DeviceAuthorizationRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
+    {
         if (!HasValidDPoP(null, request.DPoP, cachedClient.RequireDPoPBoundAccessTokens, null))
         {
             return DeviceAuthorizationError.DPoPRequired;
@@ -142,22 +206,10 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
 
             if (dPoPValidationResult is { IsValid: false, RenewDPoPNonce: true })
             {
-                return DeviceAuthorizationError.RenewDPoPNonce(clientAuthenticationResult.ClientId);
+                return DeviceAuthorizationError.RenewDPoPNonce(cachedClient.Id);
             }
         }
 
-        return new DeviceAuthorizationValidatedRequest
-        {
-            ClientId = clientAuthenticationResult.ClientId,
-            AuthorizationGrantId = request.GrantId,
-            GrantManagementAction = request.GrantManagementAction,
-            CodeChallenge = request.CodeChallenge!,
-            CodeChallengeMethod = request.CodeChallengeMethod!,
-            Nonce = request.Nonce!,
-            DPoPJkt = dPoPValidationResult.DPoPJkt,
-            Scope = request.Scope,
-            Resource = request.Resource,
-            AcrValues = request.AcrValues
-        };
+        return dPoPValidationResult;
     }
 }

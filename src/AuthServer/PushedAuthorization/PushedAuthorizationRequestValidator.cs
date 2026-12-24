@@ -1,4 +1,5 @@
-﻿using AuthServer.Authentication.Abstractions;
+﻿using System.Runtime.CompilerServices;
+using AuthServer.Authentication.Abstractions;
 using AuthServer.Authorization;
 using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
@@ -19,6 +20,7 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
     private readonly IClientAuthenticationService _clientAuthenticationService;
     private readonly ISecureRequestService _secureRequestService;
     private readonly IDPoPService _dPoPService;
+    private readonly IAuthorizationDetailsValidator _authorizationDetailsValidator;
 
     public PushedAuthorizationRequestValidator(
         ICachedClientStore cachedClientStore,
@@ -29,13 +31,15 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
         ISecureRequestService secureRequestService,
         IAuthorizationGrantRepository authorizationGrantRepository,
         IClientRepository clientRepository,
-        IDPoPService dPoPService)
+        IDPoPService dPoPService,
+        IAuthorizationDetailsValidator authorizationDetailsValidator)
         : base(nonceRepository, serverTokenDecoder, discoveryDocumentOptions, authorizationGrantRepository, clientRepository)
     {
         _cachedClientStore = cachedClientStore;
         _clientAuthenticationService = clientAuthenticationService;
         _secureRequestService = secureRequestService;
         _dPoPService = dPoPService;
+        _authorizationDetailsValidator = authorizationDetailsValidator;
     }
 
     public async Task<ProcessResult<PushedAuthorizationValidatedRequest, ProcessError>> Validate(PushedAuthorizationRequest request, CancellationToken cancellationToken)
@@ -77,25 +81,10 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
             return parameterError;
         }
 
-        var dPoPValidationResult = new DPoPValidationResult();
-        if (!string.IsNullOrEmpty(request.DPoP))
+        var dPoPValidationProcessorResult = await ValidateDPoP(request, cachedClient, cancellationToken);
+        if (!dPoPValidationProcessorResult.IsSuccess)
         {
-            dPoPValidationResult = await _dPoPService.ValidateDPoP(request.DPoP, cachedClient.Id, cancellationToken);
-            if (dPoPValidationResult is { IsValid: false, RenewDPoPNonce: false })
-            {
-                return PushedAuthorizationError.InvalidDPoP;
-            }
-
-            if (dPoPValidationResult is { IsValid: false, RenewDPoPNonce: true })
-            {
-                return PushedAuthorizationError.RenewDPoPNonce(clientAuthenticationResult.ClientId);
-            }
-
-            var isJktValid = string.IsNullOrEmpty(request.DPoPJkt) || request.DPoPJkt == dPoPValidationResult.DPoPJkt;
-            if (!isJktValid)
-            {
-                return PushedAuthorizationError.InvalidDPoPJktMatch;
-            }
+            return dPoPValidationProcessorResult.Error!;
         }
 
         return new PushedAuthorizationValidatedRequest
@@ -118,8 +107,88 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
             RedirectUri = request.RedirectUri,
             GrantId = request.GrantId,
             GrantManagementAction = request.GrantManagementAction,
-            DPoPJkt = dPoPValidationResult.DPoPJkt ?? request.DPoPJkt
+            DPoPJkt = dPoPValidationProcessorResult.Value!.DPoPJkt ?? request.DPoPJkt,
+            AuthorizationDetails = request.AuthorizationDetails
         };
+    }
+
+    private static ProcessError? ValidateCodeChallenge(PushedAuthorizationRequest request)
+    {
+        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, request.ResponseType))
+        {
+            return PushedAuthorizationError.InvalidCodeChallengeMethod;
+        }
+
+        if (!HasValidCodeChallenge(request.CodeChallenge, request.ResponseType))
+        {
+            return PushedAuthorizationError.InvalidCodeChallenge;
+        }
+
+        return null;
+    }
+
+    private async Task<ProcessResult<DPoPValidationResult, ProcessError>> ValidateDPoP(PushedAuthorizationRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
+    {
+        if (!HasValidDPoP(request.DPoPJkt, request.DPoP, cachedClient.RequireDPoPBoundAccessTokens, request.ResponseType))
+        {
+            return PushedAuthorizationError.DPoPRequired;
+        }
+
+        var dPoPValidationResult = new DPoPValidationResult();
+        if (!string.IsNullOrEmpty(request.DPoP))
+        {
+            dPoPValidationResult = await _dPoPService.ValidateDPoP(request.DPoP, cachedClient.Id, cancellationToken);
+            if (dPoPValidationResult is { IsValid: false, RenewDPoPNonce: false })
+            {
+                return PushedAuthorizationError.InvalidDPoP;
+            }
+
+            if (dPoPValidationResult is { IsValid: false, RenewDPoPNonce: true })
+            {
+                return PushedAuthorizationError.RenewDPoPNonce(cachedClient.Id);
+            }
+
+            var isJktValid = string.IsNullOrEmpty(request.DPoPJkt) || request.DPoPJkt == dPoPValidationResult.DPoPJkt;
+            if (!isJktValid)
+            {
+                return PushedAuthorizationError.InvalidDPoPJktMatch;
+            }
+        }
+
+        return dPoPValidationResult;
+    }
+
+    private async Task<ProcessError?> ValidateAuthorizationParameters(PushedAuthorizationRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
+    {
+        if (!HasValidScope(request.Scope))
+        {
+            return PushedAuthorizationError.InvalidOpenIdScope;
+        }
+
+        if (!HasAuthorizedScope(request.Scope, cachedClient))
+        {
+            return PushedAuthorizationError.UnauthorizedScope;
+        }
+
+        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
+        {
+            return PushedAuthorizationError.InvalidResource;
+        }
+
+        var authorizationDetailsValidationResult = await _authorizationDetailsValidator.ValidateAuthorizationDetails(request.AuthorizationDetails, cachedClient.Id, cancellationToken);
+        if (!authorizationDetailsValidationResult.IsValid)
+        {
+            return authorizationDetailsValidationResult.Error switch
+            {
+                AuthorizationDetailsError.NotSupported => PushedAuthorizationError.NotSupportedAuthorizationDetails,
+                AuthorizationDetailsError.Invalid => PushedAuthorizationError.InvalidAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForClient => PushedAuthorizationError.NotAuthorizedForClientAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForResource => PushedAuthorizationError.NotAuthorizedForResourceAuthorizationDetails,
+                _ => throw new SwitchExpressionException(authorizationDetailsValidationResult.Error)
+            };
+        }
+
+        return null;
     }
 
     private async Task<ProcessError?> ValidateParameters(PushedAuthorizationRequest request, CachedClient cachedClient, CancellationToken cancellationToken)
@@ -145,29 +214,16 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
             return PushedAuthorizationError.ReplayNonce;
         }
 
-        if (!HasValidCodeChallengeMethod(request.CodeChallengeMethod, request.ResponseType))
+        var codeChallengeError = ValidateCodeChallenge(request);
+        if (codeChallengeError is not null)
         {
-            return PushedAuthorizationError.InvalidCodeChallengeMethod;
+            return codeChallengeError;
         }
 
-        if (!HasValidCodeChallenge(request.CodeChallenge, request.ResponseType))
+        var authorizationError = await ValidateAuthorizationParameters(request, cachedClient, cancellationToken);
+        if (authorizationError is not null)
         {
-            return PushedAuthorizationError.InvalidCodeChallenge;
-        }
-
-        if (!HasValidScope(request.Scope))
-        {
-            return PushedAuthorizationError.InvalidOpenIdScope;
-        }
-
-        if (!HasAuthorizedScope(request.Scope, cachedClient))
-        {
-            return PushedAuthorizationError.UnauthorizedScope;
-        }
-
-        if (!await HasValidResource(request.Resource, request.Scope, cancellationToken))
-        {
-            return PushedAuthorizationError.InvalidResource;
+            return authorizationError;
         }
 
         if (!HasValidMaxAge(request.MaxAge))
@@ -198,11 +254,6 @@ internal class PushedAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
         if (!await HasValidGrantId(request.GrantId, cachedClient.Id, cancellationToken))
         {
             return PushedAuthorizationError.InvalidGrantId;
-        }
-
-        if (!HasValidDPoP(request.DPoPJkt, request.DPoP, cachedClient.RequireDPoPBoundAccessTokens, request.ResponseType))
-        {
-            return PushedAuthorizationError.DPoPRequired;
         }
 
         return null;

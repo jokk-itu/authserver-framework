@@ -1,4 +1,4 @@
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 
 class Link {
     Name: string;
@@ -6,7 +6,7 @@ class Link {
 
     constructor(name: string, href: string) {
         this.Name = name;
-        this.Href = base + href;
+        this.Href = resolve(href);
     }
 }
 
@@ -32,11 +32,14 @@ export const developerLinks = [
     new DeveloperLink('Authorization Code', '/authorization-code'),
     new DeveloperLink('Refresh Token', '/refresh-token'),
     new DeveloperLink('Token Exchange', '/token-exchange'),
+    new DeveloperLink('Authorize', '/authorize'),
     new DeveloperLink('Device Authorization', '/device-authorization'),
     new DeveloperLink('Token Revocation', '/token-revocation'),
     new DeveloperLink('Token Introspection', '/token-introspection'),
     new DeveloperLink('Grant Management', '/grant-management'),
-    new DeveloperLink('RP-Initiated Logout', '/rp-initiated-logout')
+    new DeveloperLink('RP-Initiated Logout', '/rp-initiated-logout'),
+    new DeveloperLink('RAR', '/rar'),
+    new DeveloperLink('PAR', '/par')
 ];
 
 export const navLinks = [

@@ -75,24 +75,14 @@ internal static class TokenHelper
 
     public static SecurityKey ConvertToSecurityKey(JsonWebKey jsonWebKey, bool exportPrivateKey)
     {
-        if (jsonWebKey.Kty == JsonWebAlgorithmsKeyTypes.RSA
-            && jsonWebKey.X5c.Count != 0)
+        return jsonWebKey.Kty switch
         {
-            return ConvertToX509(jsonWebKey);
-        }
-
-        if (jsonWebKey.Kty == JsonWebAlgorithmsKeyTypes.RSA
-            && jsonWebKey.X5c.Count == 0)
-        {
-            return ConvertToRsa(jsonWebKey);
-        }
-
-        if (jsonWebKey.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve)
-        {
-            return ConvertToEcdsa(jsonWebKey, exportPrivateKey);
-        }
-
-        throw new ArgumentException($"Kty: {jsonWebKey.Kty} is unsupported", nameof(jsonWebKey));
+            JsonWebAlgorithmsKeyTypes.RSA when jsonWebKey.X5c.Count != 0 => ConvertToX509(jsonWebKey),
+            JsonWebAlgorithmsKeyTypes.RSA when jsonWebKey.X5c.Count == 0 => ConvertToRsa(jsonWebKey),
+            JsonWebAlgorithmsKeyTypes.EllipticCurve => ConvertToEcdsa(jsonWebKey, exportPrivateKey),
+            JsonWebAlgorithmsKeyTypes.Akp => ConvertToMlDsa(jsonWebKey),
+            _ => throw new ArgumentException($"Kty: {jsonWebKey.Kty} is unsupported", nameof(jsonWebKey))
+        };
     }
 
     public static ECDsaSecurityKey ConvertToEcdsa(JsonWebKey jsonWebKey, bool exportPrivateKey)
@@ -122,6 +112,24 @@ internal static class TokenHelper
     {
         var certificate = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(jsonWebKey.X5c[0]));
         return new X509SecurityKey(certificate);
+    }
+
+    public static MlDsaSecurityKey ConvertToMlDsa(JsonWebKey jsonWebKey)
+    {
+        return new MlDsaSecurityKey(
+            MLDsa.ImportMLDsaPublicKey(GetMlDsaAlgorithm(jsonWebKey.Alg),
+                Base64UrlEncoder.DecodeBytes(jsonWebKey.Pub)));
+    }
+
+    public static MLDsaAlgorithm GetMlDsaAlgorithm(string algorithm)
+    {
+        return algorithm switch
+        {
+            JwsAlgConstants.MlDsa44 => MLDsaAlgorithm.MLDsa44,
+            JwsAlgConstants.MlDsa65 => MLDsaAlgorithm.MLDsa65,
+            JwsAlgConstants.MlDsa87 => MLDsaAlgorithm.MLDsa87,
+            _ => throw new ArgumentException("Unknown MlDsa algorithm", nameof(algorithm))
+        };
     }
 
     private static ECCurve GetNamedECCurve(string curveId)

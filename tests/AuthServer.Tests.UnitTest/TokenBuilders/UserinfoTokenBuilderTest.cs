@@ -26,6 +26,9 @@ public class UserinfoTokenBuilderTest(ITestOutputHelper outputHelper) : BaseUnit
     [InlineData(SigningAlg.EcdsaSha256)]
     [InlineData(SigningAlg.EcdsaSha384)]
     [InlineData(SigningAlg.EcdsaSha512)]
+    [InlineData(SigningAlg.MlDsa44)]
+    [InlineData(SigningAlg.MlDsa65)]
+    [InlineData(SigningAlg.MlDsa87)]
     public async Task BuildToken_NoRegisteredEncryption_IsOnlySignedToken(SigningAlg signingAlg)
     {
         // Arrange
@@ -66,9 +69,6 @@ public class UserinfoTokenBuilderTest(ITestOutputHelper outputHelper) : BaseUnit
     }
 
     [Theory]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes128CbcHmacSha256)]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes192CbcHmacSha384)]
-    [InlineData(EncryptionAlg.RsaPKCS1, EncryptionEnc.Aes256CbcHmacSha512)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes128CbcHmacSha256)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes192CbcHmacSha384)]
     [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes256CbcHmacSha512)]
