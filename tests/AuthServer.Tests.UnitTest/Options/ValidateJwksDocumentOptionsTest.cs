@@ -2,7 +2,6 @@
 using AuthServer.Enums;
 using AuthServer.Options;
 using Microsoft.IdentityModel.Tokens;
-using Xunit.Abstractions;
 using static AuthServer.Options.ValidateJwksDocumentErrorMessage;
 
 namespace AuthServer.Tests.UnitTest.Options;

@@ -1,4 +1,5 @@
-﻿using AuthServer.Authorization.Models;
+﻿using System.Net;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Endpoints.Abstractions;
@@ -8,12 +9,10 @@ using AuthServer.Helpers;
 using AuthServer.Options;
 using AuthServer.PushedAuthorization;
 using AuthServer.TokenDecoders;
-using AuthServer.Enums;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Web;
-using Xunit.Abstractions;
 using ProofKeyGenerator = AuthServer.Tests.Core.ProofKeyGenerator;
 
 namespace AuthServer.Tests.IntegrationTest.EndpointBuilders;

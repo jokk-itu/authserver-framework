@@ -1,6 +1,5 @@
 ﻿using AuthServer.Constants;
 using AuthServer.Options;
-using Xunit.Abstractions;
 using static AuthServer.Options.ValidateDiscoveryDocumentOptionsErrorMessage;
 
 namespace AuthServer.Tests.UnitTest.Options;

@@ -1,5 +1,4 @@
 ﻿using AuthServer.Options;
-using Xunit.Abstractions;
 using static AuthServer.Options.ValidateUserInteractionOptionsErrorMessage;
 
 namespace AuthServer.Tests.UnitTest.Options;

@@ -1,3 +1,4 @@
+using System.Text;
 using AuthServer.Authentication.Models;
 using AuthServer.Core;
 using AuthServer.Core.Abstractions;
