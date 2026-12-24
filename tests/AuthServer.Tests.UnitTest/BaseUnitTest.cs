@@ -235,7 +235,10 @@ public abstract class BaseUnitTest
         return authorizationDetailsDto;
     }
 
-    private static MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm));
+    private static MlDsaSecurityKey MlDsaSecurityKey(MLDsaAlgorithm algorithm) => new(MLDsa.GenerateKey(algorithm))
+    {
+        KeyId = Guid.NewGuid().ToString()
+    };
 
     private async Task CreateAuthenticationContextReferences()
     {
