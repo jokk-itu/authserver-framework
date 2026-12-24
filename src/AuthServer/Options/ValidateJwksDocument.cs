@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using static AuthServer.Options.ValidateJwksDocumentErrorMessage;
 
 namespace AuthServer.Options;
 internal class ValidateJwksDocument : IValidateOptions<JwksDocument>
@@ -8,25 +9,25 @@ internal class ValidateJwksDocument : IValidateOptions<JwksDocument>
         var hasSigningKeys = options.SigningKeys.Count > 0;
         if (!hasSigningKeys)
         {
-            ValidateOptionsResult.Fail("Missing signing keys");
+            return ValidateOptionsResult.Fail(MissingSigningKeys);
         }
 
         var hasSigningKeyInvalidKeyId = options.SigningKeys.Any(x => string.IsNullOrEmpty(x.Key.KeyId));
         if (hasSigningKeyInvalidKeyId)
         {
-            ValidateOptionsResult.Fail("SigningKey has empty KeyId");
+            return ValidateOptionsResult.Fail(InvalidSigningKey);
         }
 
         var hasEncryptionKeys = options.EncryptionKeys.Count > 0;
         if (!hasEncryptionKeys)
         {
-            ValidateOptionsResult.Fail("Missing encryption keys");
+            return ValidateOptionsResult.Fail(MissingEncryptionKeys);
         }
 
         var hasEncryptionKeyInvalidKeyId = options.EncryptionKeys.Any(x => string.IsNullOrEmpty(x.Key.KeyId));
         if (hasEncryptionKeyInvalidKeyId)
         {
-            ValidateOptionsResult.Fail("EncryptionKey has empty KeyId");
+            return ValidateOptionsResult.Fail(InvalidEncryptionKey);
         }
 
         return ValidateOptionsResult.Success;
