@@ -87,7 +87,7 @@ internal class DiscoveryEndpointHandler : IEndpointHandler
             RequireSignedRequestObject = DiscoveryDocument.RequireSignedRequestObject,
             RequirePushedAuthorizationRequests = DiscoveryDocument.RequirePushedAuthorizationRequests,
             GrantManagementActionRequired = DiscoveryDocument.GrantManagementActionRequired,
-            AuthorizationDetailsTypeSupported = DiscoveryDocument.AuthorizationDetailsTypeSupported,
+            AuthorizationDetailsTypesSupported = DiscoveryDocument.AuthorizationDetailsTypesSupported,
         };
 
         return Results.Ok(response);

@@ -37,7 +37,7 @@ builder.Services
         ];
         options.ScopesSupported = identitySection.GetSection("ScopesSupported").Get<ICollection<string>>() ?? [];
         options.ProtectedResources = identitySection.GetSection("ProtectedResources").Get<ICollection<string>>() ?? [];
-        options.AuthorizationDetailsTypeSupported = identitySection.GetSection("AuthorizationDetailsTypeSupported").Get<ICollection<string>>() ?? [];
+        options.AuthorizationDetailsTypesSupported = identitySection.GetSection("AuthorizationDetailsTypesSupported").Get<ICollection<string>>() ?? [];
 
         ICollection<string> signingAlgorithms = JwsAlgConstants.AlgValues;
 

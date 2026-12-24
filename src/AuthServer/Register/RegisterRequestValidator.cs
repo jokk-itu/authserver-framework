@@ -460,7 +460,7 @@ internal class RegisterRequestValidator : IRequestValidator<RegisterRequest, Reg
     private ProcessError? ValidateAuthorizationDetailsTypes(RegisterRequest request, RegisterValidatedRequest validatedRequest)
     {
         if (request.AuthorizationDetailsTypes.Count != 0 &&
-            request.AuthorizationDetailsTypes.IsNotSubset(DiscoveryDocument.AuthorizationDetailsTypeSupported))
+            request.AuthorizationDetailsTypes.IsNotSubset(DiscoveryDocument.AuthorizationDetailsTypesSupported))
         {
             return RegisterError.InvalidAuthorizationDetailsTypes;
         }

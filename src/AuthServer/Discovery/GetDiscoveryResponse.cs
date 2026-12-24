@@ -228,5 +228,5 @@ internal class GetDiscoveryResponse
     public ICollection<string>? GrantManagementActionsSupported { get; init; }
 
     [JsonPropertyName("authorization_details_types_supported")]
-    public ICollection<string>? AuthorizationDetailsTypeSupported { get; init; }
+    public ICollection<string>? AuthorizationDetailsTypesSupported { get; init; }
 }
