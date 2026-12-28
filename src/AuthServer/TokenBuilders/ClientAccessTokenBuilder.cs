@@ -62,6 +62,11 @@ internal class ClientAccessTokenBuilder : ITokenBuilder<ClientAccessTokenArgumen
             { ClaimNameConstants.Sub, arguments.ClientId }
         };
 
+        if (arguments.AuthorizationDetails is not null)
+        {
+            claims.Add(ClaimNameConstants.AuthorizationDetails, arguments.AuthorizationDetails.RawJson);
+        }
+
         if (!string.IsNullOrEmpty(arguments.SubjectActor))
         {
             claims.Add(ClaimNameConstants.Act, new Dictionary<string, object>
@@ -106,7 +111,8 @@ internal class ClientAccessTokenBuilder : ITokenBuilder<ClientAccessTokenArgumen
             client.AccessTokenExpiration)
         {
             Jkt = arguments.Jkt,
-            SubjectActor = arguments.SubjectActor
+            SubjectActor = arguments.SubjectActor,
+            AuthorizationDetails = arguments.AuthorizationDetails?.RawJson.GetRawText()
         };
 
         await _identityContext.Set<ClientAccessToken>().AddAsync(accessToken);

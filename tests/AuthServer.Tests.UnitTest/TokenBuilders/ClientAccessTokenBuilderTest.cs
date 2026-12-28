@@ -1,6 +1,8 @@
-﻿using AuthServer.Constants;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
+using AuthServer.Tests.Core;
 using AuthServer.TokenBuilders;
 using AuthServer.TokenBuilders.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -21,13 +23,25 @@ public class ClientAccessTokenBuilderTest(ITestOutputHelper outputHelper) : Base
         var serviceProvider = BuildServiceProvider();
         var accessTokenBuilder = serviceProvider.GetRequiredService<ITokenBuilder<ClientAccessTokenArguments>>();
         var client = await GetClient(true);
-        
+
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            },
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.Profile
+            }
+        ]);
+
         // Act
         var accessToken = await accessTokenBuilder.BuildToken(new ClientAccessTokenArguments
         {
             ClientId = client.Id,
             Scope = [ScopeConstants.OpenId],
-            Resource = ["https://localhost:5000"]
+            Resource = ["https://localhost:5000"],
+            AuthorizationDetails = authorizationDetails
         }, CancellationToken.None);
         await IdentityContext.SaveChangesAsync();
 
@@ -40,6 +54,7 @@ public class ClientAccessTokenBuilderTest(ITestOutputHelper outputHelper) : Base
         Assert.NotNull(token.ExpiresAt);
         Assert.Equal("https://localhost:5000", token.Audience);
         Assert.Null(token.SubjectActor);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), token.AuthorizationDetails);
     }
 
     [Theory]
@@ -63,16 +78,29 @@ public class ClientAccessTokenBuilderTest(ITestOutputHelper outputHelper) : Base
         var accessTokenBuilder = serviceProvider.GetRequiredService<ITokenBuilder<ClientAccessTokenArguments>>();
         var client = await GetClient(false);
 
-        // Act
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            },
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.Profile
+            }
+        ]);
+
         var scope = new[] { ScopeConstants.OpenId, ScopeConstants.UserInfo };
         var resource = new[] { "https://localhost:5000", "https://localhost:5001" };
         const string jkt = "jkt";
         const string subjectActor = "subjectActor";
+
+        // Act
         var accessToken = await accessTokenBuilder.BuildToken(new ClientAccessTokenArguments
         {
             ClientId = client.Id,
             Scope = scope,
             Resource = resource,
+            AuthorizationDetails = authorizationDetails,
             Jkt = jkt,
             SubjectActor = subjectActor
         }, CancellationToken.None);
@@ -105,6 +133,10 @@ public class ClientAccessTokenBuilderTest(ITestOutputHelper outputHelper) : Base
         var act = JsonSerializer.Deserialize<Dictionary<string, object>>(validatedTokenResult.Claims[ClaimNameConstants.Act].ToString()!);
         Assert.NotNull(act);
         Assert.Equal(subjectActor, act[ClaimNameConstants.Sub].ToString());
+
+        validatedTokenResult.Claims.TryGetValue(ClaimNameConstants.AuthorizationDetails, out var authorizationDetailsDto);
+        Assert.NotNull(authorizationDetailsDto);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), JsonSerializer.SerializeToElement(authorizationDetailsDto).GetRawText());
     }
 
     private async Task<Client> GetClient(bool requireReferenceToken)
