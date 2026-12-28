@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using System.Web;
-using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Entities;
@@ -61,17 +60,15 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Authorize_NoPromptWithGrantAndConsentAndAuthorizationDetails_ExpectRedirectWithAuthorizationCode()
+    public async Task Authorize_NoPromptWithGrantAndConsent_ExpectRedirectWithAuthorizationCode()
     {
         // Arrange
         var identityProvider = await AddIdentityProviderClient();
-        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
 
         var registerResponse = await RegisterEndpointBuilder
             .WithRedirectUris(["https://webapp.authserver.dk/"])
             .WithClientName("webapp")
             .WithScope([ScopeConstants.OpenId, ScopeConstants.UserInfo])
-            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .Post();
 
         await AddUser();
@@ -83,7 +80,7 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
             registerResponse.ClientId,
             [ScopeConstants.OpenId, ScopeConstants.UserInfo],
             [],
-            [weatherReadAuthorizationDetailType]);
+            []);
 
         // Act
         var authorizeResponse = await AuthorizeEndpointBuilder
@@ -91,10 +88,6 @@ public class AuthorizeIntegrationTest : BaseIntegrationTest
             .WithAuthorizeUser(grantId)
             .WithScope([ScopeConstants.UserInfo, ScopeConstants.OpenId])
             .WithResource([identityProvider.ClientUri!])
-            .WithAuthorizationDetails([new AuthorizationDetailDto
-            {
-                Type = weatherReadAuthorizationDetailType
-            }])
             .Get();
 
         // Assert
