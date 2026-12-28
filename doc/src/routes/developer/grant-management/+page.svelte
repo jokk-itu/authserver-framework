@@ -26,7 +26,7 @@
     let queryGrantResponseRows: RowCellDefinition[][] = [
         [ new RowCellDefinition('scopes'), new RowCellDefinition('Array of scope objects. This is required.') ],
         [ new RowCellDefinition('claims'), new RowCellDefinition('Array of claim types. This is required.') ],
-        [ new RowCellDefinition('authorization_details'), new RowCellDefinition('Array of authorization detail type objects. This is optional.') ],
+        [ new RowCellDefinition('authorization_details'), new RowCellDefinition('Array of authorization details objects. This is optional.') ],
         [ new RowCellDefinition('created_at'), new RowCellDefinition('Unix time in seconds of authorization grant creation. This is required.') ],
         [ new RowCellDefinition('updated_at'), new RowCellDefinition('Unix time in seconds of authorization grant latest update. This is required.') ]
     ];
@@ -151,7 +151,7 @@ Cache-Control: no-cache, no-store
       "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
       "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
     }
-  ]
+  ],
   "created_at": 1751917809,
   "updated_at": 1751917809
 }
