@@ -78,16 +78,21 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var jwks = ClientJwkBuilder.GetClientJwks();
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = weatherReadAuthorizationDetailType,
+                Locations = [weatherClient.ClientUri!]
+            }
+        };
+
         var authorizeResponse = await AuthorizeEndpointBuilder
             .WithClientId(registerResponse.ClientId)
             .WithAuthorizeUser(grantId)
             .WithCodeChallenge(proofKey.CodeChallenge)
             .WithScope([weatherReadScope, ScopeConstants.OpenId])
-            .WithAuthorizationDetails([new AuthorizationDetailDto
-            {
-                Type = weatherReadAuthorizationDetailType,
-                Locations = [weatherClient.ClientUri!]
-            }])
+            .WithAuthorizationDetails(authorizationDetails)
             .WithResource([weatherClient.ClientUri!])
             .WithDPoPJkt()
             .WithClientJwks(jwks)
@@ -141,6 +146,9 @@ public class IntrospectionIntegrationTest : BaseIntegrationTest
 
         Assert.NotNull(response.AccessControl);
         Assert.Equal(UserConstants.Roles, JsonSerializer.Deserialize<IEnumerable<string>>(response.AccessControl[ClaimNameConstants.Roles].ToString()!));
+
+        Assert.NotNull(response.AuthorizationDetails);
+        Assert.Equivalent(authorizationDetails, response.AuthorizationDetails.Select(x => x.Deserialize<AuthorizationDetailDto>()));
     }
 
     [Fact]
