@@ -1,5 +1,7 @@
-﻿using AuthServer.Authentication.Abstractions;
+﻿using System.Runtime.CompilerServices;
+using AuthServer.Authentication.Abstractions;
 using AuthServer.Authorization.Abstractions;
+using AuthServer.Authorization.Models;
 using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Core.Abstractions;
@@ -10,15 +12,18 @@ namespace AuthServer.TokenByGrant.TokenClientCredentialsGrant;
 internal class ClientCredentialsRequestValidator : BaseTokenValidator, IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>
 {
     private readonly ICachedClientStore _cachedClientStore;
+    private readonly IAuthorizationDetailsValidator _authorizationDetailsValidator;
 
     public ClientCredentialsRequestValidator(
         IClientAuthenticationService clientAuthenticationService,
         ICachedClientStore cachedClientStore,
         IDPoPService dPoPService,
-        IScopeResourceService scopeResourceService)
+        IScopeResourceService scopeResourceService,
+        IAuthorizationDetailsValidator authorizationDetailsValidator)
         : base(dPoPService, clientAuthenticationService, scopeResourceService)
     {
         _cachedClientStore = cachedClientStore;
+        _authorizationDetailsValidator = authorizationDetailsValidator;
     }
 
     public async Task<ProcessResult<ClientCredentialsValidatedRequest, ProcessError>> Validate(TokenRequest request, CancellationToken cancellationToken)
@@ -64,12 +69,26 @@ internal class ClientCredentialsRequestValidator : BaseTokenValidator, IRequestV
             return scopeValidationResult.Error!;
         }
 
+        var authorizationDetailsValidationResult = await _authorizationDetailsValidator.ValidateAuthorizationDetails(request.AuthorizationDetails, clientId, cancellationToken);
+        if (!authorizationDetailsValidationResult.IsValid)
+        {
+            return authorizationDetailsValidationResult.Error switch
+            {
+                AuthorizationDetailsError.NotSupported => TokenError.NotSupportedAuthorizationDetails,
+                AuthorizationDetailsError.Invalid => TokenError.InvalidAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForClient => TokenError.NotAuthorizedForClientAuthorizationDetails,
+                AuthorizationDetailsError.NotAuthorizedForResource => TokenError.NotAuthorizedForResourceAuthorizationDetails,
+                _ => throw new SwitchExpressionException(authorizationDetailsValidationResult.Error)
+            };
+        }
+
         return new ClientCredentialsValidatedRequest
         {
             ClientId = clientId,
             DPoPJkt = dPoPResult?.DPoPJkt,
             Scope = request.Scope,
-            Resource = request.Resource
+            Resource = request.Resource,
+            AuthorizationDetailsDto = authorizationDetailsValidationResult.AuthorizationDetails
         };
     }
 }

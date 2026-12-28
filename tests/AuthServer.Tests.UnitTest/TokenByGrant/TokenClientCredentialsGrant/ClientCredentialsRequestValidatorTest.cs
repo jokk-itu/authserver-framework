@@ -10,7 +10,9 @@ using AuthServer.Tests.Core;
 using AuthServer.TokenByGrant;
 using AuthServer.TokenByGrant.TokenClientCredentialsGrant;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
+using System.Text.Json;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenByGrant.TokenClientCredentialsGrant;
@@ -132,11 +134,9 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var serviceProvider = BuildServiceProvider();
         var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
+        client.GrantTypes.Clear();
 
         var request = new TokenRequest
         {
@@ -166,16 +166,9 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var validator = serviceProvider
             .GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
-        {
-            RequireDPoPBoundAccessTokens = true
-        };
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
+        client.RequireDPoPBoundAccessTokens = true;
 
         var request = new TokenRequest
         {
@@ -210,13 +203,8 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var validator = serviceProvider
             .GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
 
         const string dPoP = "invalid_dpop_proof";
         dPoPService
@@ -262,13 +250,8 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var validator = serviceProvider
             .GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
 
         const string dPoP = "invalid_dpop_proof";
         dPoPService
@@ -305,18 +288,13 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var serviceProvider = BuildServiceProvider();
         var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
 
         var request = new TokenRequest
         {
             GrantType = GrantTypeConstants.ClientCredentials,
-            Scope = [ScopeConstants.OpenId],
+            Scope = [ScopeConstants.Profile],
             Resource = ["resource"],
             ClientAuthentications = [
                 new ClientSecretAuthentication(
@@ -340,18 +318,8 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         var serviceProvider = BuildServiceProvider();
         var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-
-        var scope = await GetScope(ScopeConstants.OpenId);
-        client.Scopes.Add(scope);
-
-        await AddEntity(client);
+        var client = await GetClient(plainSecret);
 
         var request = new TokenRequest
         {
@@ -374,6 +342,162 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
     }
 
     [Fact]
+    public async Task Validate_NotSupportedResult_ExpectNotSupportedAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.RemoveAll<IExtendedAuthorizationDetailValidator>();
+        });
+        var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(32);
+        var client = await GetClient(plainSecret);
+        var weatherClient = await GetResource();
+
+        var request = new TokenRequest
+        {
+            GrantType = GrantTypeConstants.ClientCredentials,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [weatherClient.ClientUri!],
+            AuthorizationDetails = "authorization_details",
+            ClientAuthentications = [
+                new ClientSecretAuthentication(
+                    TokenEndpointAuthMethod.ClientSecretBasic,
+                    client.Id,
+                    plainSecret)
+            ]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(TokenError.NotSupportedAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_InvalidJsonResult_ExpectInvalidAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(32);
+        var client = await GetClient(plainSecret);
+        var weatherClient = await GetResource();
+
+        var request = new TokenRequest
+        {
+            GrantType = GrantTypeConstants.ClientCredentials,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [weatherClient.ClientUri!],
+            AuthorizationDetails = "invalid_authorization_details",
+            ClientAuthentications = [
+                new ClientSecretAuthentication(
+                    TokenEndpointAuthMethod.ClientSecretBasic,
+                    client.Id,
+                    plainSecret)
+            ]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(TokenError.InvalidAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForClientResult_ExpectNotAuthorizedForClientAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(32);
+        var client = await GetClient(plainSecret);
+        client.AuthorizationDetailTypes.Clear();
+        var weatherClient = await GetResource();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.Profile,
+                Locations = [weatherClient.ClientUri!]
+            }
+        };
+
+        var request = new TokenRequest
+        {
+            GrantType = GrantTypeConstants.ClientCredentials,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [weatherClient.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
+            ClientAuthentications = [
+                new ClientSecretAuthentication(
+                    TokenEndpointAuthMethod.ClientSecretBasic,
+                    client.Id,
+                    plainSecret)
+            ]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(TokenError.NotAuthorizedForClientAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
+    public async Task Validate_NotAuthorizedForResourceResult_ExpectNotAuthorizedForResourceAuthorizationDetails()
+    {
+        // Arrange
+        var serviceProvider = BuildServiceProvider();
+        var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
+
+        var plainSecret = CryptographyHelper.GetRandomString(32);
+        var client = await GetClient(plainSecret);
+        var weatherClient = await GetResource();
+        weatherClient.AuthorizationDetailTypes.Clear();
+        await SaveChangesAsync();
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [weatherClient.ClientUri!]
+            }
+        };
+
+        var request = new TokenRequest
+        {
+            GrantType = GrantTypeConstants.ClientCredentials,
+            Scope = [ScopeConstants.OpenId],
+            Resource = [weatherClient.ClientUri!],
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
+            ClientAuthentications = [
+                new ClientSecretAuthentication(
+                    TokenEndpointAuthMethod.ClientSecretBasic,
+                    client.Id,
+                    plainSecret)
+            ]
+        };
+
+        // Act
+        var processResult = await validator.Validate(request, CancellationToken.None);
+
+        // Arrange
+        Assert.False(processResult.IsSuccess);
+        Assert.Equal(TokenError.NotAuthorizedForResourceAuthorizationDetails, processResult.Error);
+    }
+
+    [Fact]
     public async Task Validate_ValidatedRequest_ExpectValidatedRequest()
     {
         // Arrange
@@ -384,25 +508,9 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         });
         var validator = serviceProvider.GetRequiredService<IRequestValidator<TokenRequest, ClientCredentialsValidatedRequest>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-
-        var openIdScope = await GetScope(ScopeConstants.OpenId);
-        client.Scopes.Add(openIdScope);
-
-        await AddEntity(client);
-
-        var weatherClient = new Client("weather-api", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
-        {
-            ClientUri = "https://weather.authserver.dk"
-        };
-        weatherClient.Scopes.Add(openIdScope);
-        await AddEntity(weatherClient);
+        var client = await GetClient(plainSecret);
+        var weatherClient = await GetResource();
 
         const string dPoP = "dpop";
         const string dPoPJkt = "dpop_jkt";
@@ -416,12 +524,23 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
             .Verifiable();
 
         var scope = new[] { ScopeConstants.OpenId };
-        var resource = new[] { weatherClient.ClientUri };
+        var resource = new[] { weatherClient.ClientUri! };
+
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId,
+                Locations = [weatherClient.ClientUri!]
+            }
+        };
+
         var request = new TokenRequest
         {
             GrantType = GrantTypeConstants.ClientCredentials,
             Scope = scope,
             Resource = resource,
+            AuthorizationDetails = JsonSerializer.Serialize(authorizationDetails),
             DPoP = dPoP,
             ClientAuthentications = [
                 new ClientSecretAuthentication(
@@ -439,6 +558,50 @@ public class ClientCredentialsRequestValidatorTest : BaseUnitTest
         Assert.Equal(client.Id, processResult.Value!.ClientId);
         Assert.Equal(scope, processResult.Value!.Scope);
         Assert.Equal(resource, processResult.Value!.Resource);
+
+        Assert.NotNull(processResult.Value.AuthorizationDetailsDto);
+        var authorizationDetailDto = Assert.Single(processResult.Value.AuthorizationDetailsDto.AuthorizationDetails);
+        Assert.Equal(authorizationDetails.Single().Type, authorizationDetailDto.Type);
+        Assert.Equivalent(authorizationDetails.Single().Locations, authorizationDetailDto.Locations);
+
         dPoPService.Verify();
+    }
+
+    private async Task<Client> GetClient(string plainSecret)
+    {
+        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
+        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
+        client.SetSecret(hashedSecret);
+
+        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
+        client.GrantTypes.Add(clientCredentialsGrant);
+
+        var openIdAuthorizationDetailType = await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        client.AuthorizationDetailTypes.Add(openIdAuthorizationDetailType);
+
+        var openIdScope = await GetScope(ScopeConstants.OpenId);
+        client.Scopes.Add(openIdScope);
+
+        await AddEntity(client);
+
+        return client;
+    }
+
+    private async Task<Client> GetResource()
+    {
+        var weatherClient = new Client("weather-api", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
+        {
+            ClientUri = "https://weather.authserver.dk"
+        };
+
+        var openIdScope = await GetScope(ScopeConstants.OpenId);
+        weatherClient.Scopes.Add(openIdScope);
+
+        var openIdAuthorizationDetailType = await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        weatherClient.AuthorizationDetailTypes.Add(openIdAuthorizationDetailType);
+
+        await AddEntity(weatherClient);
+
+        return weatherClient;
     }
 }
