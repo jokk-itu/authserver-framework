@@ -1,4 +1,5 @@
-﻿using AuthServer.Constants;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Core.Abstractions;
 using AuthServer.Entities;
 using AuthServer.Enums;
@@ -66,13 +67,21 @@ public class AuthorizationCodeRequestProcessorTest : BaseUnitTest
             .ReturnsAsync(expectedIdToken)
             .Verifiable();
 
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            }
+        ]);
+
         var tokenRequest = new AuthorizationCodeValidatedRequest
         {
             ClientId = client.Id,
             AuthorizationGrantId = authorizationGrant.Id,
             AuthorizationCodeId = authorizationCode.Id,
             Scope = [ScopeConstants.OpenId, ScopeConstants.OfflineAccess],
-            Resource = [weatherClient.ClientUri!]
+            Resource = [weatherClient.ClientUri!],
+            AuthorizationDetails = authorizationDetails.RawJson.GetRawText()
         };
 
         // Act
@@ -91,6 +100,9 @@ public class AuthorizationCodeRequestProcessorTest : BaseUnitTest
         Assert.Equal($"{ScopeConstants.OpenId} {ScopeConstants.OfflineAccess}", tokenResponse.Scope);
         Assert.Equal(authorizationGrant.Id, tokenResponse.GrantId);
         Assert.Equal(TokenTypeSchemaConstants.Bearer, tokenResponse.TokenType);
+
+        Assert.NotNull(tokenResponse.AuthorizationDetails);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), tokenResponse.AuthorizationDetails.Value.GetRawText());
     }
 
     [Fact]
@@ -153,6 +165,7 @@ public class AuthorizationCodeRequestProcessorTest : BaseUnitTest
         Assert.Equal(ScopeConstants.OpenId, tokenResponse.Scope);
         Assert.Equal(authorizationGrant.Id, tokenResponse.GrantId);
         Assert.Equal(TokenTypeSchemaConstants.Bearer, tokenResponse.TokenType);
+        Assert.Null(tokenResponse.AuthorizationDetails);
     }
 
     private async Task<Client> GetWeatherClient()
