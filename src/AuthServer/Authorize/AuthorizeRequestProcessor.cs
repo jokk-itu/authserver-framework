@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using AuthServer.Authorization.Abstractions;
+﻿using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
 using AuthServer.Codes;
 using AuthServer.Codes.Abstractions;
@@ -80,8 +79,7 @@ internal class AuthorizeRequestProcessor : IRequestProcessor<AuthorizeValidatedR
             {
                 AuthorizationCode = GetAuthorizationCode(
                     request,
-                    authorizationCodeGrant,
-                    authorizationGrantConsentDto.AuthorizationDetails)
+                    authorizationCodeGrant)
             };
         }
 
@@ -89,8 +87,7 @@ internal class AuthorizeRequestProcessor : IRequestProcessor<AuthorizeValidatedR
     }
 
     private string GetAuthorizationCode(AuthorizeValidatedRequest request,
-        AuthorizationCodeGrant authorizationCodeGrant,
-        IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+        AuthorizationCodeGrant authorizationCodeGrant)
     {
         var codeExpiration = authorizationCodeGrant.Client.AuthorizationCodeExpiration!.Value;
         var authorizationCode = new AuthorizationCode(authorizationCodeGrant, codeExpiration);
@@ -108,7 +105,7 @@ internal class AuthorizeRequestProcessor : IRequestProcessor<AuthorizeValidatedR
                 Resource = request.Resource,
                 RedirectUri = request.RedirectUri,
                 DPoPJkt = request.DPoPJkt,
-                AuthorizationDetails = authorizationDetails,
+                AuthorizationDetails = request.AuthorizationDetails,
                 CodeChallenge = request.CodeChallenge!,
                 CodeChallengeMethod = request.CodeChallengeMethod!
             });

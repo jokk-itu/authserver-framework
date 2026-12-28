@@ -1,5 +1,3 @@
-using AuthServer.Authorization.Models;
-
 namespace AuthServer.Codes;
 
 internal class EncodedDeviceCode
@@ -15,5 +13,5 @@ internal class EncodedDeviceCode
     public required string CodeChallenge { get; init; }
     public required string CodeChallengeMethod { get; init; }
     public string? DPoPJkt { get; init; }
-    public IReadOnlyCollection<AuthorizationDetailDto> AuthorizationDetails { get; init; } = [];
+    public string? AuthorizationDetails { get; init; }
 }

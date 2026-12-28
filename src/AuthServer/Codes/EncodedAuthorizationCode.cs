@@ -1,6 +1,4 @@
-﻿using AuthServer.Authorization.Models;
-
-namespace AuthServer.Codes;
+﻿namespace AuthServer.Codes;
 internal class EncodedAuthorizationCode
 {
     public required string AuthorizationGrantId { get; init; }
@@ -11,5 +9,5 @@ internal class EncodedAuthorizationCode
     public required string CodeChallengeMethod { get; init; }
     public string? RedirectUri { get; init; }
     public string? DPoPJkt { get; init; }
-    public IReadOnlyCollection<AuthorizationDetailDto> AuthorizationDetails { get; init; } = [];
+    public string? AuthorizationDetails { get; init; }
 }

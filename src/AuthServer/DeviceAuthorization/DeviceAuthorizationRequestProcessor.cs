@@ -1,6 +1,3 @@
-using System.Text.Json;
-using AuthServer.Authorization.Abstractions;
-using AuthServer.Authorization.Models;
 using AuthServer.Cache.Abstractions;
 using AuthServer.Codes;
 using AuthServer.Codes.Abstractions;
@@ -19,20 +16,17 @@ internal class DeviceAuthorizationRequestProcessor : IRequestProcessor<DeviceAut
     private readonly AuthorizationDbContext _authorizationDbContext;
     private readonly IOptionsMonitor<UserInteraction> _userInteractionOptions;
     private readonly ICachedClientStore _cachedClientStore;
-    private readonly IAuthorizationDetailsParser _authorizationDetailsParser;
 
     public DeviceAuthorizationRequestProcessor(
         ICodeEncoder<EncodedDeviceCode> deviceCodeEncoder,
         AuthorizationDbContext authorizationDbContext,
         IOptionsMonitor<UserInteraction> userInteractionOptions,
-        ICachedClientStore cachedClientStore,
-        IAuthorizationDetailsParser authorizationDetailsParser)
+        ICachedClientStore cachedClientStore)
     {
         _deviceCodeEncoder = deviceCodeEncoder;
         _authorizationDbContext = authorizationDbContext;
         _userInteractionOptions = userInteractionOptions;
         _cachedClientStore = cachedClientStore;
-        _authorizationDetailsParser = authorizationDetailsParser;
     }
     
     public async Task<DeviceAuthorizationResponse> Process(DeviceAuthorizationValidatedRequest request, CancellationToken cancellationToken)
@@ -45,10 +39,6 @@ internal class DeviceAuthorizationRequestProcessor : IRequestProcessor<DeviceAut
 
         var userCodeValue = CryptographyHelper.GetUserCode();
         var userCode = new UserCode(deviceCode, userCodeValue);
-
-        var authorizationDetails = request.AuthorizationDetails is null
-            ? new List<AuthorizationDetailDto>()
-            : _authorizationDetailsParser.ParseAuthorizationDetails(request.AuthorizationDetails).AuthorizationDetails;
 
         var encodedDeviceCode = _deviceCodeEncoder.Encode(new EncodedDeviceCode
         {
@@ -63,7 +53,7 @@ internal class DeviceAuthorizationRequestProcessor : IRequestProcessor<DeviceAut
             DPoPJkt = request.DPoPJkt,
             DeviceCodeId = deviceCode.Id,
             UserCodeId = userCode.Id,
-            AuthorizationDetails = authorizationDetails
+            AuthorizationDetails = request.AuthorizationDetails
         });
 
         deviceCode.SetRawValue(encodedDeviceCode);
