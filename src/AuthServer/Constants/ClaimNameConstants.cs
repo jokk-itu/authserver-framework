@@ -127,7 +127,7 @@ public static class ClaimNameConstants
     public const string Events = "events";
 
     /// <summary>
-    /// Confirmation claim, containing information on proof of possession.,
+    /// Confirmation claim, containing information on proof of possession.
     /// </summary>
     public const string Cnf = "cnf";
 
@@ -135,6 +135,11 @@ public static class ClaimNameConstants
     /// The base64 of the sha256 value of a public JsonWebKey.
     /// </summary>
     public const string Jkt = "jkt";
+
+    /// <summary>
+    /// The JSON value of the authorization_details parameter.
+    /// </summary>
+    public const string AuthorizationDetails = "authorization_details";
 
     /// <summary>
     /// Full name
