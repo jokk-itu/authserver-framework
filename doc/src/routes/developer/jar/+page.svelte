@@ -1,9 +1,9 @@
 <script lang="ts">
     import CodeBlock from "../../../components/CodeBlock.svelte";
+    import InformationBanner from "../../../components/InformationBanner.svelte";
     import PageTitle from "../../../components/PageTitle.svelte";
     import Section from "../../../components/Section.svelte";
     import Table from "../../../components/Table.svelte";
-    import WarningBanner from "../../../components/WarningBanner.svelte";
     import { RowCellDefinition } from "../../../table";
 
     let specificationHeaders: string[] = ["Name", "Description"];
@@ -93,12 +93,12 @@ Host: idp.authserver.dk
     <br>
     <p>The request_uri endpoint must be HTTPS and use the GET method. It must have the content-type "application/oauth-authz-req+jwt" and its content must be a valid "Request Object".</p>
     <p>It must also be registered at the client, but without query or fragment parameters. This enables the request_uri to be dynamic and shortlived using query or fragment parameters.</p>
-    <WarningBanner>
+    <InformationBanner>
         <p>
             It is recommended by the Identity Provider to secure itself against DoS attacks through timeouts and response size limitations when requesting the request_uri endpoint.
             There is a default timeout and response size limit in AuthServer, which is customizable.
         </p>
-    </WarningBanner>
+    </InformationBanner>
     <br>
     <p>The following example shows an HTTP request at the request_uri endpoint.</p>
     <CodeBlock>
