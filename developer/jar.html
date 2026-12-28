@@ -12,17 +12,17 @@
 		<link href="../_app/immutable/chunks/BcnVq2ST.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/B5VIv-ZB.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BrWsBFYU.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.DA8luNPA.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.CRV3ZPRL.js" rel="modulepreload">
 		<link href="../_app/immutable/nodes/0.CRwl0n62.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BDc8gKxH.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D94CYYjM.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Ce__Wvcc.js" rel="modulepreload">
 		<link href="../_app/immutable/nodes/2.BAES-WCX.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/15.DpDkeRk_.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/15.CxTcjCTN.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/KwGcAJ_j.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CgykUth7.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/qkFCCDTp.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D7JF2y0v.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CIoYV3CB.js" rel="modulepreload">
 		<!--1jih5in--><!----><title>JWT-Secured Authorization Request</title>
 		<link href="../_app/immutable/assets/0.D6lhpPY1.css" rel="stylesheet">
 	</head>
@@ -61,7 +61,7 @@ GET /connect/authorize?client_id=s6BhdRkqt3&amp;request_uri=https%3A%2F%2Fwebapp
 Host: idp.authserver.dk
         <!--]-->
             </code>
-        </pre></div></div><!----> <br/> <p>The request_uri endpoint must be HTTPS and use the GET method. It must have the content-type "application/oauth-authz-req+jwt" and its content must be a valid "Request Object".</p> <p>It must also be registered at the client, but without query or fragment parameters. This enables the request_uri to be dynamic and shortlived using query or fragment parameters.</p> <div class="p-4 my-2 rounded-lg bg-orange-700 font-medium text-amber-200"><!--[--><p>It is recommended by the Identity Provider to secure itself against DoS attacks through timeouts and response size limitations when requesting the request_uri endpoint.
+        </pre></div></div><!----> <br/> <p>The request_uri endpoint must be HTTPS and use the GET method. It must have the content-type "application/oauth-authz-req+jwt" and its content must be a valid "Request Object".</p> <p>It must also be registered at the client, but without query or fragment parameters. This enables the request_uri to be dynamic and shortlived using query or fragment parameters.</p> <div class="p-4 my-2 rounded-lg bg-sky-700 font-medium text-cyan-200"><!--[--><p>It is recommended by the Identity Provider to secure itself against DoS attacks through timeouts and response size limitations when requesting the request_uri endpoint.
             There is a default timeout and response size limit in AuthServer, which is customizable.</p><!--]--></div><!----> <br/> <p>The following example shows an HTTP request at the request_uri endpoint.</p> <div class="w-full overflow-x-auto"><div class="outline-solid bg-gray-900 border-slate-600 border-4 rounded-lg my-8"><pre class="whitespace-pre p-4 flex overflow-x-auto leading-6">
             <code class="text-white pe-16">
                 <!--[--><!---->
@@ -83,17 +83,17 @@ eyJhbGciOiJSUzI1NiIsImtpZCI6Ims...
 			
 			<script>
 				{
-					__sveltekit_ehkf1y = {
+					__sveltekit_2jup1v = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1798125505626",
+						version: "1798469614999",
 						assets: "/authserver"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.CtD0VSTq.js").then(async (kit) => {
-						kit.init(__sveltekit_ehkf1y);
-						const app = await import("../_app/immutable/entry/app.DA8luNPA.js");
+						kit.init(__sveltekit_2jup1v);
+						const app = await import("../_app/immutable/entry/app.CRV3ZPRL.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 15],
 							data: [null,null,null],

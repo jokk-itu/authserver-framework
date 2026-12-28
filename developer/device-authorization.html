@@ -12,13 +12,13 @@
 		<link href="../_app/immutable/chunks/BcnVq2ST.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/B5VIv-ZB.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BrWsBFYU.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.DA8luNPA.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.CRV3ZPRL.js" rel="modulepreload">
 		<link href="../_app/immutable/nodes/0.CRwl0n62.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BDc8gKxH.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D94CYYjM.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Ce__Wvcc.js" rel="modulepreload">
 		<link href="../_app/immutable/nodes/2.BAES-WCX.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/11.BQnAR3ns.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/11.BQPbsc8E.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/qkFCCDTp.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D7JF2y0v.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/KwGcAJ_j.js" rel="modulepreload">
@@ -115,7 +115,17 @@ Cache-Control: no-cache, no-store
   "expires_in":3600,
   "id_token":"eyJhbGciOiJSUzI1NiIsImtpZCI...",
   "grant_id":"78FF77E8-F146-4F37-9C28-5FD0BC936980",
-  "scope": "account:update account:delete"
+  "scope": "account:update account:delete",
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
 }
         <!--]-->
             </code>
@@ -136,17 +146,17 @@ Cache-Control: no-cache, no-store
 			
 			<script>
 				{
-					__sveltekit_ehkf1y = {
+					__sveltekit_2jup1v = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1798125505626",
+						version: "1798469614999",
 						assets: "/authserver"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.CtD0VSTq.js").then(async (kit) => {
-						kit.init(__sveltekit_ehkf1y);
-						const app = await import("../_app/immutable/entry/app.DA8luNPA.js");
+						kit.init(__sveltekit_2jup1v);
+						const app = await import("../_app/immutable/entry/app.CRV3ZPRL.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 11],
 							data: [null,null,null],
