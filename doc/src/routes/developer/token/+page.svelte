@@ -43,6 +43,7 @@
         [ new RowCellDefinition("act"), new RowCellDefinition("Object with one field, which is sub. That is the subject of the actor using the token on behalf of the tokens subject") ],
         [ new RowCellDefinition("may_act"), new RowCellDefinition("Object with one field, which is sub. That is the subject of the actor allowed to use the token on behalf of the tokens subject") ],
         [ new RowCellDefinition("access_control"), new RowCellDefinition("Custom object of permission claims belonging to the subject") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Array of authorization details objects. This is optional.") ]
     ];
 
     let idTokenHeaders: string[] = ["Name", "Description"];
@@ -87,9 +88,10 @@
         [ new RowCellDefinition("id_token"), new RowCellDefinition("The id token, if the grant_type is used with openid") ],
         [ new RowCellDefinition("expires_in"), new RowCellDefinition("Unix time of when the access_token expires") ],
         [ new RowCellDefinition("scope"), new RowCellDefinition("Space delimitied string of scopes, which the access_token is authorized for") ],
-        [ new RowCellDefinition("grant_id"), new RowCellDefinition("The identifier of the grant, from where the access_token comes from.") ],
+        [ new RowCellDefinition("grant_id"), new RowCellDefinition("The identifier of the grant, from where the access_token comes from") ],
         [ new RowCellDefinition("token_type"), new RowCellDefinition("The type of usage of the access token received") ],
-        [ new RowCellDefinition("issued_token_type"), new RowCellDefinition("The type of token received in the access token field") ]
+        [ new RowCellDefinition("issued_token_type"), new RowCellDefinition("The type of token received in the access token field") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Array of authorization details objects") ]
     ];
 </script>
 

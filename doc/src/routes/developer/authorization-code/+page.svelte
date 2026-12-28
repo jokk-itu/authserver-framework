@@ -97,7 +97,17 @@ Cache-Control: no-cache, no-store
   "expires_in":3600,
   "id_token":"eyJhbGciOiJSUzI1NiIsImtpZCI...",
   "grant_id":"78FF77E8-F146-4F37-9C28-5FD0BC936980",
-  "scope": "account:update account:delete"
+  "scope": "account:update account:delete",
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
 }
         `}
     </CodeBlock>
