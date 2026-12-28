@@ -1,4 +1,5 @@
-﻿using AuthServer.Cache.Abstractions;
+﻿using AuthServer.Authorization.Abstractions;
+using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Core.Abstractions;
@@ -15,19 +16,22 @@ internal class AuthorizationCodeRequestProcessor : IRequestProcessor<Authorizati
     private readonly ITokenBuilder<GrantAccessTokenArguments> _accessTokenBuilder;
     private readonly ITokenBuilder<RefreshTokenArguments> _refreshTokenBuilder;
     private readonly ITokenBuilder<IdTokenArguments> _idTokenBuilder;
+    private readonly IAuthorizationDetailsParser _authorizationDetailsParser;
 
     public AuthorizationCodeRequestProcessor(
         AuthorizationDbContext identityContext,
         ICachedClientStore cachedClientStore,
         ITokenBuilder<GrantAccessTokenArguments> accessTokenBuilder,
         ITokenBuilder<RefreshTokenArguments> refreshTokenBuilder,
-        ITokenBuilder<IdTokenArguments> idTokenBuilder)
+        ITokenBuilder<IdTokenArguments> idTokenBuilder,
+        IAuthorizationDetailsParser authorizationDetailsParser)
     {
         _identityContext = identityContext;
         _cachedClientStore = cachedClientStore;
         _accessTokenBuilder = accessTokenBuilder;
         _refreshTokenBuilder = refreshTokenBuilder;
         _idTokenBuilder = idTokenBuilder;
+        _authorizationDetailsParser = authorizationDetailsParser;
     }
 
     public async Task<TokenResponse> Process(AuthorizationCodeValidatedRequest request,
@@ -51,10 +55,15 @@ internal class AuthorizationCodeRequestProcessor : IRequestProcessor<Authorizati
             }, cancellationToken);
         }
 
+        var authorizationDetails = request.AuthorizationDetails is null
+            ? null
+            : _authorizationDetailsParser.ParseAuthorizationDetails(request.AuthorizationDetails);
+
         var accessToken = await _accessTokenBuilder.BuildToken(new GrantAccessTokenArguments
         {
             AuthorizationGrantId = request.AuthorizationGrantId,
             Jkt = request.DPoPJkt,
+            AuthorizationDetails = authorizationDetails,
             Scope = request.Scope,
             Resource = request.Resource
         }, cancellationToken);
@@ -77,7 +86,8 @@ internal class AuthorizationCodeRequestProcessor : IRequestProcessor<Authorizati
             ExpiresIn = cachedClient.AccessTokenExpiration,
             Scope = string.Join(' ', request.Scope),
             GrantId = request.AuthorizationGrantId,
-            TokenType = tokenType
+            TokenType = tokenType,
+            AuthorizationDetails = authorizationDetails?.RawJson
         };
     }
 }
