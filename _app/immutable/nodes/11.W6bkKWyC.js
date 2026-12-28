@@ -71,7 +71,7 @@ Cache-Control: no-cache, no-store
       "locations": ["banking.authserver.dk"],
       "currency": "DKK",
       "amount": "100,00",
-      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15";
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15",
       "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
     }
   ]

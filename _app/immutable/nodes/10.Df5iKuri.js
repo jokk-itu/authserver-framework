@@ -8,6 +8,11 @@ grant_type=client_credentials
 &scope=account:update%20account:delete
 &resource=https%3A%2F%2Fapi-one.protectedresource.dk
 &resource=https%3A%2F%2Fapi-two.protectedresource.dk
+&authorization_details=%5B%7B%22type%3A%22%3A%20%22payment%22%2C%22locations
+%22%3A%20%5B%22banking.authserver.dk%22%5D%2C%22currency
+%22%3A%20%22DKK%22%2C%22amount%22%3A%20%22100%2C00%22%2C%22from_account
+%22%3A%20%2257b91613-d9af-48cc-83e8-c6a7ab967d15%22%2C%22to_account
+%22%3A%20%2243ef445b-202c-4f73-8cab-795900bf0f84%22%7D%5D
         `,o(e,n)},$$slots:{default:!0}});var l=n(c,4);f(l,{children:(e,t)=>{a();var n=s();n.nodeValue=`
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -17,6 +22,16 @@ Cache-Control: no-cache, no-store
   "access_token": "eyJhbGciO...ssw56c",
   "token_type": "Bearer",
   "expires_in": 300,
-  "scope": "account:update account:delete"
+  "scope": "account:update account:delete",
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15",
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
 }
         `,o(e,n)},$$slots:{default:!0}});var u=n(l,4);g(u,{title:`Request parameters`,tableNumber:2,get headers(){return C},get rowCellDefinitions(){return w}});var d=n(u,4);g(d,{title:`Response parameters`,tableNumber:3,get headers(){return T},get rowCellDefinitions(){return E}}),o(e,r)},$$slots:{default:!0}}),o(u,D),d()}export{b as component};
