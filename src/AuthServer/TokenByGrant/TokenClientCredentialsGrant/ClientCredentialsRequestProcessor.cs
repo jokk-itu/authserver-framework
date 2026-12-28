@@ -26,6 +26,7 @@ internal class ClientCredentialsRequestProcessor : IRequestProcessor<ClientCrede
         {
             ClientId = request.ClientId,
             Jkt = request.DPoPJkt,
+            AuthorizationDetails = request.AuthorizationDetailsDto,
             Resource = request.Resource,
             Scope = request.Scope
         }, cancellationToken);
@@ -38,8 +39,9 @@ internal class ClientCredentialsRequestProcessor : IRequestProcessor<ClientCrede
         {
             AccessToken = accessToken,
             Scope = string.Join(' ', request.Scope),
+            AuthorizationDetails = request.AuthorizationDetailsDto?.RawJson,
             ExpiresIn = cachedClient.AccessTokenExpiration,
-            TokenType = tokenType
+            TokenType = tokenType 
         };
     }
 }

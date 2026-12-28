@@ -1,8 +1,10 @@
-﻿using AuthServer.Constants;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Core.Abstractions;
 using AuthServer.Entities;
 using AuthServer.Enums;
 using AuthServer.Helpers;
+using AuthServer.Tests.Core;
 using AuthServer.TokenByGrant;
 using AuthServer.TokenByGrant.TokenClientCredentialsGrant;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,36 +26,26 @@ public class ClientCredentialsRequestProcessorTest : BaseUnitTest
         var processor = serviceProvider
             .GetRequiredService<IRequestProcessor<ClientCredentialsValidatedRequest, TokenResponse>>();
 
-        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
-        {
-            AccessTokenExpiration = 3600
-        };
         var plainSecret = CryptographyHelper.GetRandomString(32);
-        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
-        client.SetSecret(hashedSecret);
-
-        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
-        client.GrantTypes.Add(clientCredentialsGrant);
-
-        var openIdScope = await GetScope(ScopeConstants.OpenId);
-        client.Scopes.Add(openIdScope);
-
-        await AddEntity(client);
-
-        var weatherClient = new Client("weather-api", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
-        {
-            ClientUri = "https://weather.authserver.dk"
-        };
-        weatherClient.Scopes.Add(openIdScope);
-        await AddEntity(weatherClient);
+        var client = await GetClient(plainSecret);
+        var weatherClient = await GetResource();
 
         var scope = new[] { ScopeConstants.OpenId };
-        var resource = new[] { weatherClient.ClientUri };
+        var resource = new[] { weatherClient.ClientUri! };
+
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            }
+        ]);
+
         var request = new ClientCredentialsValidatedRequest
         {
             Scope = scope,
             Resource = resource,
-            ClientId = client.Id
+            ClientId = client.Id,
+            AuthorizationDetailsDto = authorizationDetails
         };
 
         // Act
@@ -64,5 +56,46 @@ public class ClientCredentialsRequestProcessorTest : BaseUnitTest
         Assert.Equal(ScopeConstants.OpenId, tokenResponse.Scope);
         Assert.True(TokenHelper.IsJws(tokenResponse.AccessToken));
         Assert.Equal(TokenTypeSchemaConstants.Bearer, tokenResponse.TokenType);
+
+        Assert.NotNull(tokenResponse.AuthorizationDetails);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), tokenResponse.AuthorizationDetails.Value.GetRawText());
+    }
+
+    private async Task<Client> GetClient(string plainSecret)
+    {
+        var client = new Client("worker-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60);
+        var hashedSecret = CryptographyHelper.HashPassword(plainSecret);
+        client.SetSecret(hashedSecret);
+
+        var clientCredentialsGrant = await GetGrantType(GrantTypeConstants.ClientCredentials);
+        client.GrantTypes.Add(clientCredentialsGrant);
+
+        var openIdAuthorizationDetailType = await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        client.AuthorizationDetailTypes.Add(openIdAuthorizationDetailType);
+
+        var openIdScope = await GetScope(ScopeConstants.OpenId);
+        client.Scopes.Add(openIdScope);
+
+        await AddEntity(client);
+
+        return client;
+    }
+
+    private async Task<Client> GetResource()
+    {
+        var weatherClient = new Client("weather-api", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
+        {
+            ClientUri = "https://weather.authserver.dk"
+        };
+
+        var openIdScope = await GetScope(ScopeConstants.OpenId);
+        weatherClient.Scopes.Add(openIdScope);
+
+        var openIdAuthorizationDetailType = await GetAuthorizationDetailType(AuthorizationDetailTypeConstants.OpenId);
+        weatherClient.AuthorizationDetailTypes.Add(openIdAuthorizationDetailType);
+
+        await AddEntity(weatherClient);
+
+        return weatherClient;
     }
 }
