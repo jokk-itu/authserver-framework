@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Entities;
 using AuthServer.Enums;
@@ -24,12 +25,20 @@ public class GrantAccessTokenBuilderTest(ITestOutputHelper outputHelper) : BaseU
         var accessTokenBuilder = serviceProvider.GetRequiredService<ITokenBuilder<GrantAccessTokenArguments>>();
         var authorizationGrant = await GetAuthorizationGrant(true);
 
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            }
+        ]);
+
         // Act
         var accessToken = await accessTokenBuilder.BuildToken(new GrantAccessTokenArguments
         {
             AuthorizationGrantId = authorizationGrant.Id,
             Scope = [ ScopeConstants.OpenId ],
-            Resource = ["https://localhost:5000"]
+            Resource = ["https://localhost:5000"],
+            AuthorizationDetails = authorizationDetails
         }, CancellationToken.None);
         await IdentityContext.SaveChangesAsync();
 
@@ -42,6 +51,7 @@ public class GrantAccessTokenBuilderTest(ITestOutputHelper outputHelper) : BaseU
         Assert.NotNull(token.ExpiresAt);
         Assert.Equal("https://localhost:5000", token.Audience);
         Assert.Null(token.SubjectActor);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), token.AuthorizationDetails);
     }
 
     [Theory]
@@ -65,18 +75,31 @@ public class GrantAccessTokenBuilderTest(ITestOutputHelper outputHelper) : BaseU
         var grantAccessTokenBuilder = serviceProvider.GetRequiredService<ITokenBuilder<GrantAccessTokenArguments>>();
         var authorizationGrant = await GetAuthorizationGrant(false);
 
-        // Act
+        var authorizationDetails = GetAuthorizationDetails([
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.OpenId
+            },
+            new AuthorizationDetailDto
+            {
+                Type = AuthorizationDetailTypeConstants.Profile
+            }
+        ]);
+
         var scope = new[] { ScopeConstants.OpenId, ScopeConstants.UserInfo };
         var resource = new[] { "https://localhost:5000", "https://localhost:5001" };
         const string jkt = "jkt";
         const string subjectActor = "subjectActor";
+
+        // Act
         var accessToken = await grantAccessTokenBuilder.BuildToken(new GrantAccessTokenArguments
         {
             AuthorizationGrantId = authorizationGrant.Id,
             Jkt = jkt,
             SubjectActor = subjectActor,
             Scope = scope,
-            Resource = resource
+            Resource = resource,
+            AuthorizationDetails = authorizationDetails
         }, CancellationToken.None);
         await IdentityContext.SaveChangesAsync();
 
@@ -116,6 +139,10 @@ public class GrantAccessTokenBuilderTest(ITestOutputHelper outputHelper) : BaseU
         var act = JsonSerializer.Deserialize<Dictionary<string, object>>(validatedTokenResult.Claims[ClaimNameConstants.Act].ToString()!);
         Assert.NotNull(act);
         Assert.Equal(subjectActor, act[ClaimNameConstants.Sub].ToString());
+
+        validatedTokenResult.Claims.TryGetValue(ClaimNameConstants.AuthorizationDetails, out var authorizationDetailsDto);
+        Assert.NotNull(authorizationDetailsDto);
+        Assert.Equal(authorizationDetails.RawJson.GetRawText(), JsonSerializer.SerializeToElement(authorizationDetailsDto).GetRawText());
     }
 
     private async Task<AuthorizationGrant> GetAuthorizationGrant(bool requireReferenceToken)

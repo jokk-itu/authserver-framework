@@ -88,6 +88,11 @@ internal class GrantAccessTokenBuilder : ITokenBuilder<GrantAccessTokenArguments
             { ClaimNameConstants.AccessControl, accessControl }
         };
 
+        if (arguments.AuthorizationDetails is not null)
+        {
+            claims.Add(ClaimNameConstants.AuthorizationDetails, arguments.AuthorizationDetails.RawJson);
+        }
+
         if (!string.IsNullOrEmpty(arguments.SubjectActor))
         {
             claims.Add(ClaimNameConstants.Act, new Dictionary<string, object>
@@ -130,7 +135,8 @@ internal class GrantAccessTokenBuilder : ITokenBuilder<GrantAccessTokenArguments
             string.Join(' ', arguments.Scope), grantQuery.Client.AccessTokenExpiration)
         {
             Jkt = arguments.Jkt,
-            SubjectActor = arguments.SubjectActor
+            SubjectActor = arguments.SubjectActor,
+            AuthorizationDetails = arguments.AuthorizationDetails?.RawJson.GetRawText()
         };
 
         await _identityContext.Set<GrantAccessToken>().AddAsync(accessToken);
