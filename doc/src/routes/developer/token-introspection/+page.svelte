@@ -128,7 +128,17 @@ Cache-Control: no-cache, no-store
   "access_control":
   {
     "roles": [ "admin" ]
-  }
+  },
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15",
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
 }
         `}
     </CodeBlock>
@@ -150,7 +160,17 @@ Cache-Control: no-cache, no-store
   "sub": "35d7d4f0-27c8-463c-8057-d39953a16972",
   "aud": [ "https://api.authserver.dk" ],
   "iss": "https://idp.authserver.dk",
-  "jti": "ec26ea37-e612-45f7-8989-612554499117"
+  "jti": "ec26ea37-e612-45f7-8989-612554499117",
+  "authorization_details": [
+    {
+      "type:": "payment",
+      "locations": ["banking.authserver.dk"],
+      "currency": "DKK",
+      "amount": "100,00",
+      "from_account": "57b91613-d9af-48cc-83e8-c6a7ab967d15",
+      "to_account": "43ef445b-202c-4f73-8cab-795900bf0f84"
+    }
+  ]
 }
         `}
     </CodeBlock>

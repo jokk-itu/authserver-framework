@@ -79,6 +79,7 @@
         [ new RowCellDefinition("subject_token_type"), new RowCellDefinition("The type of token to exchange") ],
         [ new RowCellDefinition("actor_token"), new RowCellDefinition("The token to bind delegation with the exchanged token") ],
         [ new RowCellDefinition("actor_token_type"), new RowCellDefinition("The type of token to bind delegation with the exchanged token") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("The array of JSON objects used to define fine grained authorization") ]
     ];
 
     let responseHeaders: string[] = ["Name", "Description"];
@@ -91,7 +92,7 @@
         [ new RowCellDefinition("grant_id"), new RowCellDefinition("The identifier of the grant, from where the access_token comes from") ],
         [ new RowCellDefinition("token_type"), new RowCellDefinition("The type of usage of the access token received") ],
         [ new RowCellDefinition("issued_token_type"), new RowCellDefinition("The type of token received in the access token field") ],
-        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Array of authorization details objects") ]
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("The array of JSON objects used to define fine grained authorization") ]
     ];
 </script>
 
