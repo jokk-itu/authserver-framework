@@ -41,6 +41,7 @@
         [ new RowCellDefinition("act"), new RowCellDefinition("Object with one field, which is sub. That is the subject of the actor using the token on behalf of the tokens subject. This is optional.") ],
         [ new RowCellDefinition("may_act"), new RowCellDefinition("Object with one field, which is sub. That is the subject of the actor allowed to use the token on behalf of the tokens subject. This is optional.") ],
         [ new RowCellDefinition("access_control"), new RowCellDefinition("Object with end-user claims used for authorization purposes. This is optional.") ],
+        [ new RowCellDefinition("authorization_details"), new RowCellDefinition("Array of authorization details objects. This is optional.") ]
     ]
 </script>
 
