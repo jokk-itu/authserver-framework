@@ -2,7 +2,9 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using System.Web;
+using AuthServer.Authorization.Models;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Endpoints.Abstractions;
@@ -26,6 +28,12 @@ public class TokenEndpointBuilder : EndpointBuilder<TokenEndpointBuilder>
         ITestOutputHelper testOutputHelper)
         : base(httpClient, discoveryDocument, jwksDocument, endpointResolver, testOutputHelper)
     {
+    }
+
+    public TokenEndpointBuilder WithAuthorizationDetails(IReadOnlyCollection<AuthorizationDetailDto> authorizationDetails)
+    {
+        _parameters.Add(new(Parameter.AuthorizationDetails, JsonSerializer.Serialize(authorizationDetails)));
+        return this;
     }
 
     public TokenEndpointBuilder WithRequestedTokenType(string requestedTokenType)

@@ -8,6 +8,8 @@ using AuthServer.TokenDecoders;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
+using System.Text.Json;
+using AuthServer.Authorization.Models;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
@@ -58,6 +60,7 @@ public class ClientCredentialsIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var weatherReadScope = await AddWeatherReadScope();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
         var weatherClientSecret = CryptographyHelper.GetRandomString(16);
         var weatherClient = await AddWeatherClient(weatherClientSecret);
         var jwks = ClientJwkBuilder.GetClientJwks();
@@ -68,16 +71,27 @@ public class ClientCredentialsIntegrationTest : BaseIntegrationTest
             .WithTokenEndpointAuthMethod(TokenEndpointAuthMethod.PrivateKeyJwt)
             .WithScope([weatherReadScope])
             .WithClientName("worker-app")
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .Post();
 
         var clientAssertion = JwtBuilder.GetPrivateKeyJwt(registerResponse.ClientId, jwks.PrivateJwks, ClientTokenAudience.TokenEndpoint);
         var nonceRepository = ServiceProvider.GetRequiredService<INonceRepository>();
         var nonce = await nonceRepository.CreateDPoPNonce(registerResponse.ClientId, CancellationToken.None);
 
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = weatherReadAuthorizationDetailType,
+                Locations = [weatherClient.ClientUri!]
+            }
+        };
+
         // Act
         var tokenResponse = await TokenEndpointBuilder
             .WithClientId(registerResponse.ClientId)
             .WithClientAssertion(clientAssertion)
+            .WithAuthorizationDetails(authorizationDetails)
             .WithTokenEndpointAuthMethod(TokenEndpointAuthMethod.PrivateKeyJwt)
             .WithGrantType(GrantTypeConstants.ClientCredentials)
             .WithScope([weatherReadScope])
@@ -88,11 +102,15 @@ public class ClientCredentialsIntegrationTest : BaseIntegrationTest
 
         // Assert
         Assert.NotNull(tokenResponse);
-        Assert.Equal(weatherReadScope, tokenResponse.Response!.Scope);
-        Assert.Equal(TokenTypeSchemaConstants.DPoP, tokenResponse.Response!.TokenType);
-        Assert.Null(tokenResponse.Response!.RefreshToken);
-        Assert.Null(tokenResponse.Response!.IdToken);
-        Assert.NotNull(tokenResponse.Response!.AccessToken);
-        Assert.Equal(registerResponse.AccessTokenExpiration, tokenResponse.Response!.ExpiresIn);
+        Assert.NotNull(tokenResponse.Response);
+        Assert.Equal(weatherReadScope, tokenResponse.Response.Scope);
+        Assert.Equal(TokenTypeSchemaConstants.DPoP, tokenResponse.Response.TokenType);
+        Assert.Null(tokenResponse.Response.RefreshToken);
+        Assert.Null(tokenResponse.Response.IdToken);
+        Assert.NotNull(tokenResponse.Response.AccessToken);
+        Assert.Equal(registerResponse.AccessTokenExpiration, tokenResponse.Response.ExpiresIn);
+
+        Assert.NotNull(tokenResponse.Response.AuthorizationDetails);
+        Assert.Equal(JsonSerializer.Serialize(authorizationDetails), tokenResponse.Response.AuthorizationDetails.Value.GetRawText());
     }
 }
