@@ -1,4 +1,5 @@
-﻿using AuthServer.Cache.Abstractions;
+﻿using AuthServer.Authorization.Abstractions;
+using AuthServer.Cache.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Core.Abstractions;
@@ -15,19 +16,22 @@ internal class DeviceCodeRequestProcessor : IRequestProcessor<DeviceCodeValidate
     private readonly ITokenBuilder<GrantAccessTokenArguments> _accessTokenBuilder;
     private readonly ITokenBuilder<RefreshTokenArguments> _refreshTokenBuilder;
     private readonly ICachedClientStore _cachedClientStore;
+    private readonly IAuthorizationDetailsParser _authorizationDetailsParser;
 
     public DeviceCodeRequestProcessor(
         AuthorizationDbContext authorizationDbContext,
         ITokenBuilder<IdTokenArguments> idTokenBuilder,
         ITokenBuilder<GrantAccessTokenArguments> accessTokenBuilder,
         ITokenBuilder<RefreshTokenArguments> refreshTokenBuilder,
-        ICachedClientStore cachedClientStore)
+        ICachedClientStore cachedClientStore,
+        IAuthorizationDetailsParser authorizationDetailsParser)
     {
         _authorizationDbContext = authorizationDbContext;
         _idTokenBuilder = idTokenBuilder;
         _accessTokenBuilder = accessTokenBuilder;
         _refreshTokenBuilder = refreshTokenBuilder;
         _cachedClientStore = cachedClientStore;
+        _authorizationDetailsParser = authorizationDetailsParser;
     }
 
     public async Task<TokenResponse> Process(DeviceCodeValidatedRequest request, CancellationToken cancellationToken)
@@ -50,10 +54,15 @@ internal class DeviceCodeRequestProcessor : IRequestProcessor<DeviceCodeValidate
             }, cancellationToken);
         }
 
+        var authorizationDetails = request.AuthorizationDetails is null
+            ? null
+            : _authorizationDetailsParser.ParseAuthorizationDetails(request.AuthorizationDetails);
+
         var accessToken = await _accessTokenBuilder.BuildToken(new GrantAccessTokenArguments
         {
             AuthorizationGrantId = request.AuthorizationGrantId,
             Jkt = request.DPoPJkt,
+            AuthorizationDetails = authorizationDetails,
             Scope = request.Scope,
             Resource = request.Resource
         }, cancellationToken);
@@ -76,7 +85,8 @@ internal class DeviceCodeRequestProcessor : IRequestProcessor<DeviceCodeValidate
             ExpiresIn = cachedClient.AccessTokenExpiration,
             Scope = string.Join(' ', request.Scope),
             GrantId = request.AuthorizationGrantId,
-            TokenType = tokenType
+            TokenType = tokenType,
+            AuthorizationDetails = authorizationDetails?.RawJson
         };
     }
 }

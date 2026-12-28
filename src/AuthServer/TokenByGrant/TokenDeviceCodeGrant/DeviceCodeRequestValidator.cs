@@ -88,6 +88,7 @@ internal class DeviceCodeRequestValidator : BaseTokenValidator, IRequestValidato
             AuthorizationGrantId = deviceCodeValidationResult.Value!.AuthorizationGrantId,
             DeviceCodeId = deviceCode.DeviceCodeId,
             DPoPJkt = deviceCode.DPoPJkt,
+            AuthorizationDetails = deviceCode.AuthorizationDetails,
             Resource = deviceCode.Resource,
             Scope = deviceCode.Scope
         };
