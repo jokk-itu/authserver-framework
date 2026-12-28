@@ -1,10 +1,12 @@
-﻿using AuthServer.Constants;
+﻿using AuthServer.Authorization.Models;
+using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Enums;
 using AuthServer.Helpers;
 using AuthServer.Tests.Core;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Text.Json;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.IntegrationTest;
@@ -36,6 +38,7 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
         var jwks = ClientJwkBuilder.GetClientJwks();
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var nonce = CryptographyHelper.GetRandomString(16);
+            
         var deviceAuthorizationResponse = await DeviceAuthorizationEndpointBuilder
             .WithClientId(registerResponse.ClientId)
             .WithScope(registerResponse.Scope)
@@ -125,6 +128,7 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
         Assert.Equal(HttpStatusCode.BadRequest, tokenResponse.StatusCode);
         Assert.NotNull(tokenResponse.Error);
         Assert.Equal(ErrorCode.SlowDown, tokenResponse.Error.Error);
+        Assert.Null(tokenResponse.Response);
     }
 
     [Fact]
@@ -173,6 +177,7 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
         Assert.Equal(HttpStatusCode.BadRequest, tokenResponse.StatusCode);
         Assert.NotNull(tokenResponse.Error);
         Assert.Equal(ErrorCode.AuthorizationPending, tokenResponse.Error.Error);
+        Assert.Null(tokenResponse.Response);
     }
 
     [Fact]
@@ -180,6 +185,7 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
     {
         // Arrange
         var weatherReadScope = await AddWeatherReadScope();
+        var weatherReadAuthorizationDetailType = await AddWeatherReadAuthorizationDetailType();
         var weatherClientSecret = CryptographyHelper.GetRandomString(16);
         var weatherClient = await AddWeatherClient(weatherClientSecret);
 
@@ -191,10 +197,19 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
             .WithIdTokenSigningAlg(SigningAlg.RsaSha256)
             .WithSubjectType(SubjectType.Public)
             .WithScope([weatherReadScope, ScopeConstants.OpenId])
+            .WithAuthorizationDetailsTypes([weatherReadAuthorizationDetailType])
             .Post();
 
         var proofKey = ProofKeyGenerator.GetProofKeyForCodeExchange();
         var nonce = CryptographyHelper.GetRandomString(16);
+        var authorizationDetails = new List<AuthorizationDetailDto>
+        {
+            new()
+            {
+                Type = weatherReadAuthorizationDetailType
+            }
+        };
+
         var deviceAuthorizationResponse = await DeviceAuthorizationEndpointBuilder
             .WithClientId(registerResponse.ClientId)
             .WithScope(registerResponse.Scope)
@@ -203,12 +218,13 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
             .WithResource([weatherClient.ClientUri!])
             .WithNonce(nonce)
             .WithTokenEndpointAuthMethod(TokenEndpointAuthMethod.None)
+            .WithAuthorizationDetails(authorizationDetails)
             .Post();
 
         await AddUser();
         await AddAuthenticationContextReferences();
         var grantId = await CreateDeviceCodeGrant(registerResponse.ClientId, [AuthenticationMethodReferenceConstants.Password], deviceAuthorizationResponse.Response!.UserCode, nonce);
-        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, registerResponse.Scope, [], []);
+        await Consent(UserConstants.SubjectIdentifier, registerResponse.ClientId, registerResponse.Scope, [], [weatherReadAuthorizationDetailType]);
         await GrantConsent(grantId, registerResponse.Scope, [weatherClient.ClientUri!], []);
         await RedeemUserCode(deviceAuthorizationResponse.Response!.UserCode);
 
@@ -226,11 +242,15 @@ public class DeviceCodeIntegrationTest : BaseIntegrationTest
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, tokenResponse.StatusCode);
-        Assert.Equal(string.Join(' ', registerResponse.Scope), tokenResponse.Response!.Scope);
-        Assert.Equal(TokenTypeSchemaConstants.Bearer, tokenResponse.Response!.TokenType);
-        Assert.Null(tokenResponse.Response!.RefreshToken);
-        Assert.NotNull(tokenResponse.Response!.IdToken);
-        Assert.NotNull(tokenResponse.Response!.AccessToken);
-        Assert.Equal(registerResponse.AccessTokenExpiration, tokenResponse.Response!.ExpiresIn);
+        Assert.NotNull(tokenResponse.Response);
+        Assert.Equal(string.Join(' ', registerResponse.Scope), tokenResponse.Response.Scope);
+        Assert.Equal(TokenTypeSchemaConstants.Bearer, tokenResponse.Response.TokenType);
+        Assert.Null(tokenResponse.Response.RefreshToken);
+        Assert.NotNull(tokenResponse.Response.IdToken);
+        Assert.NotNull(tokenResponse.Response.AccessToken);
+        Assert.Equal(registerResponse.AccessTokenExpiration, tokenResponse.Response.ExpiresIn);
+
+        Assert.NotNull(tokenResponse.Response.AuthorizationDetails);
+        Assert.Equal(JsonSerializer.Serialize(authorizationDetails), tokenResponse.Response.AuthorizationDetails.Value.GetRawText());
     }
 }
