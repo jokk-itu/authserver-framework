@@ -15,7 +15,8 @@ namespace AuthServer.Tests.UnitTest.TokenByGrant.TokenAuthorizationCodeGrant;
 
 public class AuthorizationCodeRequestProcessorTest : BaseUnitTest
 {
-    public AuthorizationCodeRequestProcessorTest(ITestOutputHelper outputHelper) : base(outputHelper)
+    public AuthorizationCodeRequestProcessorTest(ITestOutputHelper outputHelper)
+        : base(outputHelper)
     {
     }
 
