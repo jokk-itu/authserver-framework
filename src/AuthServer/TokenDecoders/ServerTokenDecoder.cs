@@ -276,7 +276,7 @@ internal class ServerTokenDecoder : IServerTokenDecoder
         };
     }
 
-    private class TokenQuery
+    private sealed class TokenQuery
     {
         public string? ClientIdFromClientToken { get; init; }
         public string? ClientIdFromGrantToken { get; init; }
