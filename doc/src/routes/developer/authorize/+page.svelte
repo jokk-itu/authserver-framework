@@ -22,11 +22,14 @@
 <Section title="Specifications">
     <Table title="Specifications" tableNumber={1} headers={specificationHeaders} rowCellDefinitions={specificationRows} />
 </Section>
-<Section title="Reponsetype code">
+<Section title="Responsetype code">
     <p>Explain the use of code, and provide request and response examples</p>
 </Section>
-<Section title="Reponsetype none">
+<Section title="Responsetype none">
     <p>Explain the use of none, and provide request and response examples</p>
+</Section>
+<Section title="Responsemode">
+    <p>Explain the different response modes and which is recommended</p>
 </Section>
 <Section title="Interaction">
     <p>Explain the different kinds of interactions and how to use prompt</p>
