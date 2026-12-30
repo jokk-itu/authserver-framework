@@ -1,6 +1,4 @@
-﻿using AuthServer.TokenDecoders;
-
-namespace AuthServer.Endpoints.Abstractions;
+﻿namespace AuthServer.Endpoints.Abstractions;
 
 public interface IEndpointResolver
 {
@@ -16,6 +14,4 @@ public interface IEndpointResolver
     string PushedAuthorizationEndpoint { get; }
     string GrantManagementEndpoint { get; }
     string DeviceAuthorizationEndpoint { get; }
-
-    ClientTokenAudience Convert(string endpoint);
 }

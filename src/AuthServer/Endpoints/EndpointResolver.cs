@@ -1,6 +1,5 @@
 ﻿using AuthServer.Endpoints.Abstractions;
 using AuthServer.Options;
-using AuthServer.TokenDecoders;
 using Microsoft.Extensions.Options;
 
 namespace AuthServer.Endpoints;
@@ -35,50 +34,5 @@ internal class EndpointResolver : IEndpointResolver
         PushedAuthorizationEndpoint = $"{issuer}/connect/par";
         GrantManagementEndpoint = $"{issuer}/connect/grants";
         DeviceAuthorizationEndpoint = $"{issuer}/connect/device-authorization";
-    }
-
-    public ClientTokenAudience Convert(string endpoint)
-    {
-        if (endpoint == AuthorizationEndpoint)
-        {
-            return ClientTokenAudience.AuthorizationEndpoint;
-        }
-
-        if (endpoint == TokenEndpoint)
-        {
-            return ClientTokenAudience.TokenEndpoint;
-        }
-
-        if (endpoint == UserinfoEndpoint)
-        {
-            return ClientTokenAudience.UserinfoEndpoint;
-        }
-
-        if (endpoint == IntrospectionEndpoint)
-        {
-            return ClientTokenAudience.IntrospectionEndpoint;
-        }
-
-        if (endpoint == RevocationEndpoint)
-        {
-            return ClientTokenAudience.RevocationEndpoint;
-        }
-
-        if (endpoint == PushedAuthorizationEndpoint)
-        {
-            return ClientTokenAudience.PushedAuthorizationEndpoint;
-        }
-
-        if (endpoint == GrantManagementEndpoint)
-        {
-            return ClientTokenAudience.GrantManagementEndpoint;
-        }
-
-        if (endpoint == DeviceAuthorizationEndpoint)
-        {
-            return ClientTokenAudience.DeviceAuthorizationEndpoint;
-        }
-
-        throw new InvalidOperationException($"Endpoint {endpoint} is unrecognizable");
     }
 }
