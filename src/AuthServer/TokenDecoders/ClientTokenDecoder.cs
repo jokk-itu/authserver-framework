@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using AuthServer.Authentication.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Endpoints.Abstractions;
+using AuthServer.Enums;
+using AuthServer.Extensions;
 using AuthServer.Helpers;
 using AuthServer.Metrics;
 using AuthServer.Metrics.Abstractions;
@@ -91,7 +93,7 @@ internal class ClientTokenDecoder : IClientTokenDecoder
             issuerSigningKeys = await _clientJwkService.GetSigningKeys(arguments.ClientId, cancellationToken);
         }
 
-        var jsonWebToken = await Validate(token, arguments, issuerSigningKeys);
+        var jsonWebToken = await Validate(token, arguments, issuerSigningKeys, cancellationToken);
         stopWatch.Stop();
 
         TokenTypeTag? tokenTypeTag = jsonWebToken is null
@@ -103,8 +105,18 @@ internal class ClientTokenDecoder : IClientTokenDecoder
         return jsonWebToken;
     }
 
-    private async Task<JsonWebToken?> Validate(string token, ClientTokenDecodeArguments arguments,
-        IEnumerable<JsonWebKey> issuerSigningKeys)
+    private static List<string> GetAlgorithms(ClientTokenDecodeArguments arguments)
+    {
+        List<string> algorithms = [.. arguments.SigningAlgorithms];
+        if (arguments.EncryptionEncoding is not null)
+        {
+            algorithms.Add(arguments.EncryptionEncoding);
+        }
+
+        return algorithms;
+    }
+
+    private async Task<JsonWebToken?> Validate(string token, ClientTokenDecodeArguments arguments, IEnumerable<JsonWebKey> issuerSigningKeys, CancellationToken cancellationToken)
     {
         var tokenValidationParameters = new TokenValidationParameters
         {
@@ -112,15 +124,16 @@ internal class ClientTokenDecoder : IClientTokenDecoder
             ValidTypes = [arguments.TokenType],
             ValidIssuer = arguments.ClientId,
             ValidAudiences = [GetAudience(arguments.Audience)],
-            ValidAlgorithms = arguments.Algorithms,
+            ValidAlgorithms = GetAlgorithms(arguments),
             IssuerSigningKeys = issuerSigningKeys,
-            TokenDecryptionKeys = _jwkDocumentOptions.Value.EncryptionKeys.Select(x => x.Key),
             TokenReplayCache = _tokenReplayCache,
             ValidateTokenReplay = true,
             ValidateLifetime = arguments.ValidateLifetime,
             ValidateAudience = true,
             ValidateIssuer = true
         };
+
+        await SetDecryptionKeys(arguments, tokenValidationParameters, cancellationToken);
 
         var handler = new JsonWebTokenHandler();
         var validationResult = await handler.ValidateTokenAsync(token, tokenValidationParameters);
@@ -146,14 +159,58 @@ internal class ClientTokenDecoder : IClientTokenDecoder
         return jsonWebToken;
     }
 
-    private bool AreLifetimeClaimsValid(JsonWebToken jsonWebToken)
+    private async Task SetDecryptionKeys(ClientTokenDecodeArguments arguments, TokenValidationParameters parameters, CancellationToken cancellationToken)
     {
-        if (jsonWebToken.IssuedAt > DateTime.UtcNow)
+        if (arguments.EncryptionAlgorithm is null)
         {
-            _logger.LogWarning("Token iat claim {IssuedAt} is in the future", jsonWebToken.IssuedAt);
-            return false;
+            return;
         }
 
+        var encryptionAlg = arguments.EncryptionAlgorithm.GetEnum<EncryptionAlg>();
+        if (encryptionAlg is null)
+        {
+            _logger.LogDebug("The provided encryption algorithm {EncryptionAlgorithm} does not exist", arguments.EncryptionAlgorithm);
+            return;
+        }
+
+        var decryptionKey = _jwkDocumentOptions.Value.GetEncryptionKey(encryptionAlg.Value);
+
+        if (JweAlgConstants.IsEcdhAlgorithm(arguments.EncryptionAlgorithm))
+        {
+            var issuerEncryptionKeys = (await _clientJwkService.GetEncryptionKeys(arguments.ClientId, cancellationToken)).ToList();
+            if (issuerEncryptionKeys.Count == 0)
+            {
+                _logger.LogDebug("The client {ClientId} has no registered encryption keys", arguments.ClientId);
+                return;
+            }
+
+            JsonWebKey? clientEncryptionKey;
+            try
+            {
+                clientEncryptionKey = issuerEncryptionKeys.Single(x => x.Alg == arguments.EncryptionAlgorithm);
+            }
+            catch (InvalidOperationException exception)
+            {
+                _logger.LogDebug(
+                    exception,
+                    "The client {ClientId} has no or more than one registered encryption key(s) with algorithm {EncryptionAlgorithm}",
+                    arguments.ClientId,
+                    arguments.EncryptionAlgorithm);
+
+                return;
+            } 
+
+            parameters.TokenDecryptionKeyResolver = (_, _, _, _) => [decryptionKey];
+            parameters.TokenDecryptionKey = TokenHelper.ConvertToEcdsa(clientEncryptionKey, false);
+        }
+        else // RSA
+        {
+            parameters.TokenDecryptionKeys = [decryptionKey];
+        }
+    }
+
+    private bool AreLifetimeClaimsValid(JsonWebToken jsonWebToken)
+    {
         var expires = jsonWebToken.ValidTo;
         if (expires > DateTime.UtcNow.Add(_tokenValidationOptions.Value.ClientTokenLifetimeWindow))
         {

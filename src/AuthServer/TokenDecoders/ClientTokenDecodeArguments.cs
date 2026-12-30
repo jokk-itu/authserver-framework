@@ -6,6 +6,8 @@ internal class ClientTokenDecodeArguments
     public string? SubjectId { get; init; }
     public required string TokenType { get; init; }
     public bool UseJwkHeaderSignatureValidation { get; init; }
-    public required IReadOnlyCollection<string> Algorithms { get; init; }
+    public required IReadOnlyCollection<string> SigningAlgorithms { get; init; }
+    public string? EncryptionAlgorithm { get; init; }
+    public string? EncryptionEncoding { get; init; }
     public required ClientTokenAudience Audience { get; init; }
 }

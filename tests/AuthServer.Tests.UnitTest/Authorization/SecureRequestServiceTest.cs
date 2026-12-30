@@ -59,7 +59,7 @@ public class SecureRequestServiceTest : BaseUnitTest
                 It.Is<ClientTokenDecodeArguments>(
                     y =>
                         y.ValidateLifetime &&
-                        y.Algorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
+                        y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
                         y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
@@ -100,7 +100,7 @@ public class SecureRequestServiceTest : BaseUnitTest
                 It.Is<ClientTokenDecodeArguments>(
                     y =>
                         y.ValidateLifetime &&
-                        y.Algorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
+                        y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
                         y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
@@ -155,7 +155,8 @@ public class SecureRequestServiceTest : BaseUnitTest
         var client = new Client("web-app", ApplicationType.Web, TokenEndpointAuthMethod.ClientSecretBasic, 300, 60)
         {
             RequestObjectSigningAlg = SigningAlg.RsaSha256,
-            RequestObjectEncryptionEnc = EncryptionEnc.Aes128CbcHmacSha256
+            RequestObjectEncryptionEnc = EncryptionEnc.Aes128CbcHmacSha256,
+            RequestObjectEncryptionAlg = EncryptionAlg.EcdhEsA128KW
         };
         await AddEntity(client);
         var requestToken = GetRequestObjectToken();
@@ -166,9 +167,9 @@ public class SecureRequestServiceTest : BaseUnitTest
                 It.Is<ClientTokenDecodeArguments>(
                     y =>
                         y.ValidateLifetime &&
-                        y.Algorithms.Count == 2 &&
-                        y.Algorithms.Contains(SigningAlg.RsaSha256.GetDescription()) &&
-                        y.Algorithms.Contains(EncryptionEnc.Aes128CbcHmacSha256.GetDescription()) &&
+                        y.SigningAlgorithms.Contains(SigningAlg.RsaSha256.GetDescription()) &&
+                        y.EncryptionEncoding == EncryptionEnc.Aes128CbcHmacSha256.GetDescription() &&
+                        y.EncryptionAlgorithm == EncryptionAlg.EcdhEsA128KW.GetDescription() &&
                         y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
@@ -266,7 +267,7 @@ public class SecureRequestServiceTest : BaseUnitTest
                 It.Is<ClientTokenDecodeArguments>(
                     y =>
                         y.ValidateLifetime &&
-                        y.Algorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
+                        y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
                         y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
@@ -341,7 +342,7 @@ public class SecureRequestServiceTest : BaseUnitTest
                 It.Is<ClientTokenDecodeArguments>(
                     y =>
                         y.ValidateLifetime &&
-                        y.Algorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
+                        y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
                         y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),

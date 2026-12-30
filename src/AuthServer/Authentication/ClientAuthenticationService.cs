@@ -134,17 +134,14 @@ internal class ClientAuthenticationService : IClientAuthenticationService
             return new ClientAuthenticationResult(null, false);
         }
 
-        List<string> algorithms = [client.TokenEndpointAuthSigningAlg!.GetDescription()];
-        if (client.TokenEndpointAuthEncryptionEnc is not null)
-        {
-            algorithms.Add(client.TokenEndpointAuthEncryptionEnc.GetDescription());
-        }
         var validatedToken = await _clientTokenDecoder.Validate(
             clientAssertionAuthentication.ClientAssertion,
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = algorithms,
+                SigningAlgorithms = [client.TokenEndpointAuthSigningAlg!.GetDescription()],
+                EncryptionAlgorithm = client.TokenEndpointAuthEncryptionAlg?.GetDescription(),
+                EncryptionEncoding = client.TokenEndpointAuthEncryptionEnc?.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = clientAssertionAuthentication.Audience,

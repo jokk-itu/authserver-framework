@@ -1,9 +1,9 @@
-﻿using System.Text.Json;
-using AuthServer.Authentication.Abstractions;
+﻿using AuthServer.Authentication.Abstractions;
 using AuthServer.Constants;
 using AuthServer.Core;
 using AuthServer.Enums;
 using AuthServer.Extensions;
+using AuthServer.Helpers;
 using AuthServer.Tests.Core;
 using AuthServer.TokenDecoders;
 using AuthServer.TokenDecoders.Abstractions;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
+using System.Text.Json;
 using Xunit.Abstractions;
 
 namespace AuthServer.Tests.UnitTest.TokenDecoders;
@@ -68,12 +69,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         var clientJwks = ClientJwkBuilder.GetClientJwks();
         var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
-        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
         const string clientId = "client_id";
-        clientJwkService
-            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
-            .ReturnsAsync(publicJwks.Keys)
-            .Verifiable();
 
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
@@ -95,7 +91,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -117,12 +113,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         var clientJwks = ClientJwkBuilder.GetClientJwks();
         var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
-        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
         const string clientId = "client_id";
-        clientJwkService
-            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
-            .ReturnsAsync(publicJwks.Keys)
-            .Verifiable();
 
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
@@ -148,7 +139,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -170,12 +161,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         var clientJwks = ClientJwkBuilder.GetClientJwks();
         var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
-        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
         const string clientId = "client_id";
-        clientJwkService
-            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
-            .ReturnsAsync(publicJwks.Keys)
-            .Verifiable();
 
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
@@ -201,7 +187,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -211,6 +197,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -250,7 +237,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -259,6 +246,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -298,7 +286,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -307,6 +295,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -346,7 +335,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -355,6 +344,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -394,7 +384,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -403,6 +393,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -442,7 +433,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true
@@ -451,6 +442,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -470,19 +462,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             .ReturnsAsync(publicJwks.Keys)
             .Verifiable();
 
-        var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
-        var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
-        var now = DateTime.UtcNow;
-        var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = clientId,
-            NotBefore = now,
-            Expires = now.AddSeconds(60),
-            IssuedAt = now,
-            SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
-        });
+        var clientJwt = JwtBuilder.GetPrivateKeyJwt(clientId, privateJwks.JsonData, ClientTokenAudience.TokenEndpoint);
 
         // Act
         var jsonWebToken = await tokenDecoder.Validate(
@@ -490,7 +470,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = ["different-sig-algorithm"],
+                SigningAlgorithms = ["invalid_signing_key"],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -499,6 +479,50 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
+    }
+
+    [Fact]
+    public async Task Validate_JweWithInvalidEncodingForDecryption_ExpectNull()
+    {
+        // Arrange
+        var clientJwkService = new Mock<IClientJwkService>();
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.AddScopedMock(clientJwkService);
+        });
+        var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
+
+        var clientJwks = ClientJwkBuilder.GetClientJwks();
+        var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
+        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+        const string clientId = "client_id";
+        clientJwkService
+            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys)
+            .Verifiable();
+
+        var clientJwt = JwtBuilder.GetEncryptedPrivateKeyJwt(clientId, privateJwks.JsonData, ClientTokenAudience.TokenEndpoint);
+
+        // Act
+        var jsonWebToken = await tokenDecoder.Validate(
+            clientJwt,
+            new ClientTokenDecodeArguments
+            {
+                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                SigningAlgorithms = [JwsAlgConstants.RsaSha256],
+                EncryptionAlgorithm = EncryptionAlg.RsaOAEP.GetDescription(),
+                EncryptionEncoding = "invalid_encryption_encoding",
+                ClientId = clientId,
+                SubjectId = clientId,
+                Audience = ClientTokenAudience.TokenEndpoint,
+                ValidateLifetime = true,
+            },
+            CancellationToken.None);
+
+        // Assert
+        Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -521,25 +545,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             .ReturnsAsync(publicJwks.Keys)
             .Verifiable();
 
-        var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
-        var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
-
-        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
-        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
-
-        var now = DateTime.UtcNow;
-        var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-        {
-            Claims = new Dictionary<string, object> { { Parameter.Subject, clientId } },
-            Issuer = clientId,
-            NotBefore = now,
-            Expires = now.AddSeconds(60),
-            IssuedAt = now,
-            SigningCredentials = signingCredentials,
-            EncryptingCredentials = encryptingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
-        });
+        var clientJwt = JwtBuilder.GetEncryptedPrivateKeyJwt(clientId, privateJwks.JsonData, ClientTokenAudience.TokenEndpoint);
 
         // Act
         var jsonWebToken = await tokenDecoder.Validate(
@@ -547,7 +553,9 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg, "different-enc-algorithm"],
+                SigningAlgorithms = [JwsAlgConstants.RsaSha256],
+                EncryptionAlgorithm = "invalid_encryption_algorithm",
+                EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -557,6 +565,98 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
+    }
+
+    [Fact]
+    public async Task Validate_JweWithZeroEncryptionKeysRegisteredAtClient_ExpectNull()
+    {
+        // Arrange
+        var clientJwkService = new Mock<IClientJwkService>();
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.AddScopedMock(clientJwkService);
+        });
+        var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
+
+        var clientJwks = ClientJwkBuilder.GetClientJwks();
+        var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
+        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+        const string clientId = "client_id";
+        clientJwkService
+            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys)
+            .Verifiable();
+
+        var clientJwt = JwtBuilder.GetEncryptedPrivateKeyJwt(clientId, privateJwks.JsonData, ClientTokenAudience.TokenEndpoint);
+
+        // Act
+        var jsonWebToken = await tokenDecoder.Validate(
+            clientJwt,
+            new ClientTokenDecodeArguments
+            {
+                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                SigningAlgorithms = [JwsAlgConstants.RsaSha256],
+                EncryptionAlgorithm = JweAlgConstants.EcdhEsA128KW,
+                EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
+                ClientId = clientId,
+                SubjectId = clientId,
+                Audience = ClientTokenAudience.TokenEndpoint,
+                ValidateLifetime = true,
+            },
+            CancellationToken.None);
+
+        // Assert
+        Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
+    }
+
+    [Fact]
+    public async Task Validate_JweWithZeroEcdhEncryptionKeysRegisteredAtClient_ExpectNull()
+    {
+        // Arrange
+        var clientJwkService = new Mock<IClientJwkService>();
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.AddScopedMock(clientJwkService);
+        });
+        var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
+
+        var clientJwks = ClientJwkBuilder.GetClientJwks(encryptionAlg: EncryptionAlg.RsaOAEP);
+        var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
+        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+        const string clientId = "client_id";
+        clientJwkService
+            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys)
+            .Verifiable();
+
+        clientJwkService
+            .Setup(x => x.GetEncryptionKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys)
+            .Verifiable();
+
+        var clientJwt = JwtBuilder.GetEncryptedPrivateKeyJwt(clientId, privateJwks.JsonData, ClientTokenAudience.TokenEndpoint);
+
+        // Act
+        var jsonWebToken = await tokenDecoder.Validate(
+            clientJwt,
+            new ClientTokenDecodeArguments
+            {
+                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                SigningAlgorithms = [JwsAlgConstants.RsaSha256],
+                EncryptionAlgorithm = JweAlgConstants.EcdhEsA128KW,
+                EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
+                ClientId = clientId,
+                SubjectId = clientId,
+                Audience = ClientTokenAudience.TokenEndpoint,
+                ValidateLifetime = true,
+            },
+            CancellationToken.None);
+
+        // Assert
+        Assert.Null(jsonWebToken);
+        clientJwkService.Verify();
     }
 
     [Fact]
@@ -598,7 +698,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [SigningAlg.RsaSha256.GetDescription()],
+                SigningAlgorithms = [SigningAlg.RsaSha256.GetDescription()],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -655,7 +755,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -712,7 +812,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
@@ -764,7 +864,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -822,7 +922,9 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg, JweEncConstants.Aes128CbcHmacSha256],
+                SigningAlgorithms = [signingKey.Alg],
+                EncryptionAlgorithm = EncryptionAlg.RsaOAEP.GetDescription(),
+                EncryptionEncoding = EncryptionEnc.Aes128CbcHmacSha256.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -875,7 +977,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -928,7 +1030,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -940,8 +1042,20 @@ public class ClientTokenDecoderTest : BaseUnitTest
         Assert.Null(jsonWebToken);
     }
 
-    [Fact]
-    public async Task Validate_Jws_ExpectJsonWebToken()
+    [Theory]
+    [InlineData(SigningAlg.RsaSha256)]
+    [InlineData(SigningAlg.RsaSha384)]
+    [InlineData(SigningAlg.RsaSha512)]
+    [InlineData(SigningAlg.RsaSsaPssSha256)]
+    [InlineData(SigningAlg.RsaSsaPssSha384)]
+    [InlineData(SigningAlg.RsaSsaPssSha512)]
+    [InlineData(SigningAlg.EcdsaSha256)]
+    [InlineData(SigningAlg.EcdsaSha384)]
+    [InlineData(SigningAlg.EcdsaSha512)]
+    [InlineData(SigningAlg.MlDsa44)]
+    [InlineData(SigningAlg.MlDsa65)]
+    [InlineData(SigningAlg.MlDsa87)]
+    public async Task Validate_Jws_ExpectJsonWebToken(SigningAlg signingAlg)
     {
         // Arrange
         var clientJwkService = new Mock<IClientJwkService>();
@@ -951,9 +1065,10 @@ public class ClientTokenDecoderTest : BaseUnitTest
         });
         var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
 
-        var clientJwks = ClientJwkBuilder.GetClientJwks();
+        var clientJwks = ClientJwkBuilder.GetClientJwks(signingAlg);
         var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
         var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+
         const string clientId = "client_id";
         clientJwkService
             .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
@@ -963,9 +1078,13 @@ public class ClientTokenDecoderTest : BaseUnitTest
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
         var now = DateTime.UtcNow;
+
+        var claims = MockClaimData.GetData();
+        claims.Add(Parameter.Subject, clientId);
+
         var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
-            Claims = new Dictionary<string, object> { { Parameter.Subject, clientId } },
+            Claims = claims,
             Issuer = clientId,
             NotBefore = now,
             Expires = now.AddSeconds(60),
@@ -981,7 +1100,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg],
+                SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -991,10 +1110,22 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.NotNull(jsonWebToken);
+
+        var multipleElements = jsonWebToken.Claims.Where(x => x.Type == MockClaimData.MultipleElementsClaimName).Select(x => x.Value).ToList();
+        Assert.Equivalent(MockClaimData.MultipleElementsClaimValue, multipleElements);
+
+        var singleElements = jsonWebToken.Claims.Where(x => x.Type == MockClaimData.SingleElementsClaimName).Select(x => x.Value).ToList();
+        Assert.Equivalent(MockClaimData.SingleElementsClaimValue, singleElements);
+
+        var objectClaim = Assert.Single(jsonWebToken.Claims, x => x.Type == MockClaimData.ObjectClaimName);
+        Assert.Equal(objectClaim.Value, JsonSerializer.Serialize(MockClaimData.ObjectClaimValue));
     }
 
-    [Fact]
-    public async Task Validate_Jwe_ExpectJsonWebToken()
+    [Theory]
+    [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes128CbcHmacSha256)]
+    [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes192CbcHmacSha384)]
+    [InlineData(EncryptionAlg.RsaOAEP, EncryptionEnc.Aes256CbcHmacSha512)]
+    public async Task Validate_JweWithRsa_ExpectJsonWebToken(EncryptionAlg encryptionAlg, EncryptionEnc encryptionEnc) 
     {
         // Arrange
         var clientJwkService = new Mock<IClientJwkService>();
@@ -1004,9 +1135,10 @@ public class ClientTokenDecoderTest : BaseUnitTest
         });
         var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
 
-        var clientJwks = ClientJwkBuilder.GetClientJwks();
+        var clientJwks = ClientJwkBuilder.GetClientJwks(encryptionAlg: encryptionAlg);
         var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
         var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+
         const string clientId = "client_id";
         clientJwkService
             .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
@@ -1016,8 +1148,8 @@ public class ClientTokenDecoderTest : BaseUnitTest
         var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
         var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
 
-        var encryptingKey = JwksDocument.GetEncryptionKey(EncryptionAlg.RsaOAEP);
-        var encryptingCredentials = new EncryptingCredentials(encryptingKey, JweAlgConstants.RsaOAEP, JweEncConstants.Aes128CbcHmacSha256);
+        var encryptingKey = JwksDocument.GetEncryptionKey(encryptionAlg);
+        var encryptingCredentials = new EncryptingCredentials(encryptingKey, encryptionAlg.GetDescription(), encryptionEnc.GetDescription());
 
         var now = DateTime.UtcNow;
         var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
@@ -1039,7 +1171,9 @@ public class ClientTokenDecoderTest : BaseUnitTest
             new ClientTokenDecodeArguments
             {
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
-                Algorithms = [signingKey.Alg, JweEncConstants.Aes128CbcHmacSha256],
+                SigningAlgorithms = [signingKey.Alg],
+                EncryptionAlgorithm = encryptionAlg.GetDescription(),
+                EncryptionEncoding = encryptionEnc.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
                 Audience = ClientTokenAudience.TokenEndpoint,
@@ -1049,5 +1183,102 @@ public class ClientTokenDecoderTest : BaseUnitTest
 
         // Assert
         Assert.NotNull(jsonWebToken);
+    }
+
+    [Theory]
+    [InlineData(EncryptionAlg.EcdhEsA128KW, EncryptionEnc.Aes128CbcHmacSha256)]
+    [InlineData(EncryptionAlg.EcdhEsA192KW, EncryptionEnc.Aes192CbcHmacSha384)]
+    [InlineData(EncryptionAlg.EcdhEsA256KW, EncryptionEnc.Aes256CbcHmacSha512)]
+    public async Task Validate_JweWithEcdh_ExpectJsonWebToken(EncryptionAlg encryptionAlg, EncryptionEnc encryptionEnc)
+    {
+        // Arrange
+        var clientJwkService = new Mock<IClientJwkService>();
+        var serviceProvider = BuildServiceProvider(services =>
+        {
+            services.AddScopedMock(clientJwkService);
+        });
+        var tokenDecoder = serviceProvider.GetRequiredService<IClientTokenDecoder>();
+
+        var clientJwks = ClientJwkBuilder.GetClientJwks(encryptionAlg: encryptionAlg);
+        var privateJwks = new JsonWebKeySet(clientJwks.PrivateJwks);
+        var publicJwks = new JsonWebKeySet(clientJwks.PublicJwks);
+
+        const string clientId = "client_id";
+        clientJwkService
+            .Setup(x => x.GetSigningKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys.Where(x => x.Use == JsonWebKeyUseNames.Sig))
+            .Verifiable();
+
+        clientJwkService
+            .Setup(x => x.GetEncryptionKeys(clientId, CancellationToken.None))
+            .ReturnsAsync(publicJwks.Keys.Where(x => x.Use == JsonWebKeyUseNames.Enc))
+            .Verifiable();
+
+        var signingKey = privateJwks.Keys.First(k => k.Use == JsonWebKeyUseNames.Sig);
+        var signingCredentials = new SigningCredentials(signingKey, signingKey.Alg);
+
+        var privateEncryptingKey = TokenHelper.ConvertToEcdsa(privateJwks.Keys.Single(x => x.Alg == encryptionAlg.GetDescription()), true);
+        var encryptingCredentials = new EncryptingCredentials(privateEncryptingKey, encryptionAlg.GetDescription(), encryptionEnc.GetDescription())
+        {
+            KeyExchangePublicKey = JwksDocument.GetEncryptionKey(encryptionAlg)
+        };
+
+        var now = DateTime.UtcNow;
+        var clientJwt = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Claims = new Dictionary<string, object> { { Parameter.Subject, clientId } },
+            Issuer = clientId,
+            NotBefore = now,
+            Expires = now.AddSeconds(60),
+            IssuedAt = now,
+            SigningCredentials = signingCredentials,
+            EncryptingCredentials = encryptingCredentials,
+            Audience = EndpointResolver.TokenEndpoint,
+            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+        });
+
+        // Act
+        var jsonWebToken = await tokenDecoder.Validate(
+            clientJwt,
+            new ClientTokenDecodeArguments
+            {
+                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                SigningAlgorithms = [signingKey.Alg],
+                EncryptionAlgorithm = encryptionAlg.GetDescription(),
+                EncryptionEncoding = encryptionEnc.GetDescription(),
+                ClientId = clientId,
+                SubjectId = clientId,
+                Audience = ClientTokenAudience.TokenEndpoint,
+                ValidateLifetime = true,
+            },
+            CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(jsonWebToken);
+    }
+
+    private static class MockClaimData
+    {
+        public const string MultipleElementsClaimName = "MultipleElementsClaimName";
+        public const string SingleElementsClaimName = "SingleElementsClaimName";
+        public const string ObjectClaimName = "ObjectClaimName";
+
+        public static readonly List<string> MultipleElementsClaimValue = ["value1", "value2"];
+        public static readonly List<string> SingleElementsClaimValue = ["value1"];
+        public static readonly IDictionary<string, object> ObjectClaimValue = new Dictionary<string, object>
+        {
+            { "Parameter1", "value1" },
+            { "Parameter2", "value2" }
+        };
+
+        public static Dictionary<string, object> GetData()
+        {
+            return new Dictionary<string, object>
+            {
+                { MultipleElementsClaimName, MultipleElementsClaimValue },
+                { SingleElementsClaimName, SingleElementsClaimValue },
+                { ObjectClaimName, ObjectClaimValue }
+            };
+        }
     }
 }

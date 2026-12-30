@@ -48,16 +48,11 @@ internal class SecureRequestService : ISecureRequestService
         ClientTokenAudience audience, CancellationToken cancellationToken)
     {
         var client = await _cachedClientStore.Get(clientId, cancellationToken);
-        var algorithms = new List<string>();
 
+        var signingAlgorithms = new List<string>();
         if (client.RequestObjectSigningAlg is not null)
         {
-            algorithms.Add(client.RequestObjectSigningAlg.GetDescription());
-        }
-
-        if (client.RequestObjectEncryptionEnc is not null)
-        {
-            algorithms.Add(client.RequestObjectEncryptionEnc.GetDescription());
+            signingAlgorithms.Add(client.RequestObjectSigningAlg.GetDescription());
         }
 
         var jsonWebToken = await _clientTokenDecoder.Validate(
@@ -65,7 +60,9 @@ internal class SecureRequestService : ISecureRequestService
             new ClientTokenDecodeArguments
             {
                 ValidateLifetime = true,
-                Algorithms = algorithms.AsReadOnly(),
+                SigningAlgorithms = signingAlgorithms,
+                EncryptionAlgorithm = client.RequestObjectEncryptionAlg?.GetDescription(),
+                EncryptionEncoding = client.RequestObjectEncryptionEnc?.GetDescription(),
                 Audience = audience,
                 ClientId = clientId,
                 SubjectId = clientId,

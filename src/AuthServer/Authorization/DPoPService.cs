@@ -50,7 +50,7 @@ internal class DPoPService : IDPoPService
             new ClientTokenDecodeArguments
             {
                 ClientId = clientId,
-                Algorithms = _discoveryDocumentOptions.Value.DPoPSigningAlgValuesSupported.ToList(),
+                SigningAlgorithms = _discoveryDocumentOptions.Value.DPoPSigningAlgValuesSupported.ToList(),
                 TokenType = TokenTypeHeaderConstants.DPoPToken,
                 ValidateLifetime = true,
                 UseJwkHeaderSignatureValidation = true,
