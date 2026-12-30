@@ -209,7 +209,7 @@ public class ClientJwkServiceTest(ITestOutputHelper outputHelper) : BaseUnitTest
     }
 
     [Fact]
-    public async Task GetEncryptionKey_OneEncryptionKey_EncryptionKey()
+    public async Task GetEncryptionKeys_OneEncryptionKey_EncryptionKey()
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
@@ -222,15 +222,15 @@ public class ClientJwkServiceTest(ITestOutputHelper outputHelper) : BaseUnitTest
         await AddEntity(client);
 
         // Act
-        var encryptionKey = await clientJwkService.GetEncryptionKey(client.Id, CancellationToken.None);
+        var encryptionKeys = await clientJwkService.GetEncryptionKeys(client.Id, CancellationToken.None);
 
         // Assert
-        Assert.NotNull(encryptionKey);
+        var encryptionKey = Assert.Single(encryptionKeys);
         Assert.Equal(JsonWebKeyUseNames.Enc, encryptionKey.Use);
     }
 
     [Fact]
-    public async Task GetEncryptionKey_NoEncryptionKey_Null()
+    public async Task GetEncryptionKey_NoEncryptionKey_Empty()
     {
         // Arrange
         var serviceProvider = BuildServiceProvider();
@@ -239,10 +239,10 @@ public class ClientJwkServiceTest(ITestOutputHelper outputHelper) : BaseUnitTest
         await AddEntity(client);
 
         // Act
-        var encryptionKey = await clientJwkService.GetEncryptionKey(client.Id, CancellationToken.None);
+        var encryptionKeys = await clientJwkService.GetEncryptionKeys(client.Id, CancellationToken.None);
 
         // Assert
-        Assert.Null(encryptionKey);
+        Assert.Empty(encryptionKeys);
     }
 
     [Fact]

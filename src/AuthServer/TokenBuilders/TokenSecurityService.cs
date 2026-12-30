@@ -1,4 +1,5 @@
 ﻿using AuthServer.Authentication.Abstractions;
+using AuthServer.Constants;
 using AuthServer.Enums;
 using AuthServer.Extensions;
 using AuthServer.Options;
@@ -13,9 +14,6 @@ internal class TokenSecurityService : ITokenSecurityService
     private readonly IClientJwkService _clientJwkService;
     private readonly IOptionsSnapshot<JwksDocument> _jwksDocumentOptions;
 
-    private static readonly IReadOnlyCollection<EncryptionAlg> EllipticCurveAlgorithms =
-        [EncryptionAlg.EcdhEsA128KW, EncryptionAlg.EcdhEsA192KW, EncryptionAlg.EcdhEsA256KW];
-
     public TokenSecurityService(
         IClientJwkService clientJwkService,
         IOptionsSnapshot<JwksDocument> jwksDocumentOptions)
@@ -27,7 +25,8 @@ internal class TokenSecurityService : ITokenSecurityService
     public async Task<EncryptingCredentials?> GetEncryptingCredentials(string clientId, EncryptionAlg encryptionAlg,
         EncryptionEnc encryptionEnc, CancellationToken cancellationToken)
     {
-        var encryptionKey = await _clientJwkService.GetEncryptionKey(clientId, cancellationToken);
+        var encryptionKeys = await _clientJwkService.GetEncryptionKeys(clientId, cancellationToken);
+        var encryptionKey = encryptionKeys.FirstOrDefault(x => x.Alg == encryptionAlg.GetDescription());
         if (encryptionKey is null)
         {
             return null;

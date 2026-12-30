@@ -23,8 +23,8 @@ internal class ClientJwkService : IClientJwkService
     }
 
     /// <inheritdoc/>
-	public async Task<JsonWebKey?> GetEncryptionKey(string clientId, CancellationToken cancellationToken) =>
-        (await GetKeys(clientId, JsonWebKeyUseNames.Enc, cancellationToken)).FirstOrDefault();
+	public async Task<IEnumerable<JsonWebKey>> GetEncryptionKeys(string clientId, CancellationToken cancellationToken) =>
+        await GetKeys(clientId, JsonWebKeyUseNames.Enc, cancellationToken);
 
     /// <inheritdoc/>
 	public async Task<IEnumerable<JsonWebKey>> GetSigningKeys(string clientId, CancellationToken cancellationToken) =>

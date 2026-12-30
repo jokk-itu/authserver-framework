@@ -5,13 +5,13 @@ namespace AuthServer.Authentication.Abstractions;
 public interface IClientJwkService
 {
     /// <summary>
-    /// Gets the clients Jwks and returns a single key usable for encryption.
+    /// Gets the clients Jwks and returns all encryption keys.
     /// Throws <exception cref="ClientJwkRefreshException"></exception> if refreshing jwks fails.
     /// </summary>
     /// <param name="clientId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns>key usable for encryption.</returns>
-    Task<JsonWebKey?> GetEncryptionKey(string clientId, CancellationToken cancellationToken);
+    Task<IEnumerable<JsonWebKey>> GetEncryptionKeys(string clientId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets the clients Jwks and returns all signing keys.
