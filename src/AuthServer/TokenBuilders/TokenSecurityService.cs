@@ -35,7 +35,7 @@ internal class TokenSecurityService : ITokenSecurityService
 
         var alg = encryptionAlg.GetDescription();
         var enc = encryptionEnc.GetDescription();
-        if (!EllipticCurveAlgorithms.Contains(encryptionAlg))
+        if (!JweAlgConstants.IsEcdhAlgorithm(alg))
         {
             return new EncryptingCredentials(encryptionKey, alg, enc);
         }

@@ -12,4 +12,8 @@ public static class JweAlgConstants
 
     public static readonly string[] AlgValues =
         [RsaOAEP, EcdhEsA128KW, EcdhEsA192KW, EcdhEsA256KW];
+
+    private static readonly string[] EcdhAlgorithms = [EcdhEsA128KW, EcdhEsA192KW, EcdhEsA256KW];
+
+    public static bool IsEcdhAlgorithm(string algorithm) => EcdhAlgorithms.Contains(algorithm);
 }
