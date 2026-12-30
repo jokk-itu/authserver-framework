@@ -17,10 +17,12 @@ internal class CachedClient
     public required bool RequirePushedAuthorizationRequests { get; init; }
     public required bool RequireDPoPBoundAccessTokens { get; init; }
     public required TokenEndpointAuthMethod TokenEndpointAuthMethod { get; init; }
-
+    
+    public required EncryptionAlg? TokenEndpointAuthEncryptionAlg { get; init; }
     public required EncryptionEnc? TokenEndpointAuthEncryptionEnc { get; init; }
     public required SigningAlg? TokenEndpointAuthSigningAlg { get; set; }
 
+    public required EncryptionAlg? RequestObjectEncryptionAlg { get; init; }
     public required EncryptionEnc? RequestObjectEncryptionEnc { get; set; }
     public required SigningAlg? RequestObjectSigningAlg { get; set; }
 
