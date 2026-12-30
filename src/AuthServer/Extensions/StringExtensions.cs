@@ -11,7 +11,7 @@ internal static class StringExtensions
     /// <typeparam name="T"></typeparam>
     /// <param name="value"></param>
     /// <returns></returns>
-    public static T? GetEnum<T>(this string value) where T : Enum
+    public static T? GetEnum<T>(this string value) where T : struct, Enum
     {
         var @enum = typeof(T);
         var fields = @enum.GetFields();
@@ -26,7 +26,7 @@ internal static class StringExtensions
             }
         }
 
-        return default;
+        return null;
     }
 
     public static string FormUrlDecode(this string? value)

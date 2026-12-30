@@ -328,7 +328,7 @@ internal class RegisterRequestValidator : IRequestValidator<RegisterRequest, Reg
 
         validatedRequest.ApplicationType = string.IsNullOrEmpty(request.ApplicationType)
             ? ApplicationType.Web
-            : request.ApplicationType.GetEnum<ApplicationType>();
+            : (ApplicationType)request.ApplicationType.GetEnum<ApplicationType>()!;
 
         return null;
     }
@@ -351,7 +351,7 @@ internal class RegisterRequestValidator : IRequestValidator<RegisterRequest, Reg
 
         validatedRequest.TokenEndpointAuthMethod = string.IsNullOrEmpty(request.TokenEndpointAuthMethod)
             ? TokenEndpointAuthMethod.ClientSecretBasic
-            : request.TokenEndpointAuthMethod.GetEnum<TokenEndpointAuthMethod>();
+            : (TokenEndpointAuthMethod)request.TokenEndpointAuthMethod.GetEnum<TokenEndpointAuthMethod>()!;
 
         return null;
     }
