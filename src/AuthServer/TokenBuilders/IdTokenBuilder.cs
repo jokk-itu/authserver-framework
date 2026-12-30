@@ -27,7 +27,6 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
     private readonly IUserClaimService _userClaimService;
     private readonly IMetricService _metricService;
     private readonly IConsentRepository _consentGrantRepository;
-    private readonly IClientRepository _clientRepository;
 
     public IdTokenBuilder(
         AuthorizationDbContext identityContext,
@@ -36,8 +35,7 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
         ITokenSecurityService tokenSecurityService,
         IUserClaimService userClaimService,
         IMetricService metricService,
-        IConsentRepository consentGrantRepository,
-        IClientRepository clientRepository)
+        IConsentRepository consentGrantRepository)
     {
         _identityContext = identityContext;
         _discoveryDocumentOptions = discoveryDocumentOptions;
@@ -46,7 +44,6 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
         _userClaimService = userClaimService;
         _metricService = metricService;
         _consentGrantRepository = consentGrantRepository;
-        _clientRepository = clientRepository;
     }
 
     public async Task<string> BuildToken(IdTokenArguments arguments, CancellationToken cancellationToken)
@@ -59,7 +56,6 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
             {
                 AuthTime = x.UpdatedAuthTime,
                 ClientId = x.Client.Id,
-                RequireConsent = x.Client.RequireConsent,
                 RequireIdTokenClaims = x.Client.RequireIdTokenClaims,
                 IdTokenExpiration = x.Client.IdTokenExpiration!.Value,
                 SessionId = x.Session.Id,
@@ -166,19 +162,13 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
             return [];
         }
 
-        if (idTokenBuildEntity.RequireConsent)
-        {
-            return await _consentGrantRepository.GetGrantConsentedClaims(idTokenArguments.AuthorizationGrantId, cancellationToken);
-        }
-
-        return await _clientRepository.GetAuthorizedClaims(idTokenBuildEntity.ClientId, cancellationToken);
+        return await _consentGrantRepository.GetGrantConsentedClaims(idTokenArguments.AuthorizationGrantId, cancellationToken);
     }
 
     private sealed class IdTokenBuildEntity
     {
         public required DateTime AuthTime { get; init; }
         public required string ClientId { get; init; }
-        public required bool RequireConsent { get; init; }
         public required bool RequireIdTokenClaims { get; init; }
         public required int IdTokenExpiration { get; init; }
         public required string SessionId { get; init; }
