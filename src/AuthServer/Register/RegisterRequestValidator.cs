@@ -1394,7 +1394,7 @@ internal class RegisterRequestValidator : IRequestValidator<RegisterRequest, Reg
             return RegisterError.InvalidIdTokenEncryptedResponseEnc;
         }
 
-        validatedRequest.IdTokenEncryptedResponseAlg = request.IdTokenSignedResponseAlg!.GetEnum<EncryptionAlg>();
+        validatedRequest.IdTokenEncryptedResponseAlg = request.IdTokenEncryptedResponseAlg!.GetEnum<EncryptionAlg>();
         validatedRequest.IdTokenEncryptedResponseEnc = hasEmptyIdTokenEncryptedResponseEnc
             ? EncryptionEnc.Aes128CbcHmacSha256
             : request.IdTokenEncryptedResponseEnc!.GetEnum<EncryptionEnc>();
