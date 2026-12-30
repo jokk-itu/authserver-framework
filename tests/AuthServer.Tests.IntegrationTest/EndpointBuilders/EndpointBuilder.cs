@@ -37,7 +37,7 @@ public abstract class EndpointBuilder<TEndpointBuilder>
         HttpClient = httpClient;
         TestOutputHelper = testOutputHelper;
         EndpointResolver = endpointResolver;
-        JwtBuilder = new JwtBuilder(discoveryDocument, jwksDocument, endpointResolver);
+        JwtBuilder = new JwtBuilder(discoveryDocument, jwksDocument);
     }
 
     public TEndpointBuilder WithDPoP(string? dPoPNonce)
@@ -82,8 +82,7 @@ public abstract class EndpointBuilder<TEndpointBuilder>
         var dPoP = JwtBuilder.GetDPoPToken(
             claims,
             _parameters.Single(x => x.Key == Parameter.ClientId).Value.ToString()!,
-            ClientJwks!,
-            EndpointResolver.Convert(uri));
+            ClientJwks!);
 
         if (_isDPoPProtected)
         {

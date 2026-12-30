@@ -9,5 +9,5 @@ internal class ClientTokenDecodeArguments
     public required IReadOnlyCollection<string> SigningAlgorithms { get; init; }
     public string? EncryptionAlgorithm { get; init; }
     public string? EncryptionEncoding { get; init; }
-    public required ClientTokenAudience Audience { get; init; }
+    //public required ClientTokenAudience Audience { get; init; }
 }

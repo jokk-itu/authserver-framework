@@ -212,7 +212,7 @@ public abstract class BaseUnitTest
         var endpointResolver = serviceProvider.GetRequiredService<IEndpointResolver>();
         EndpointResolver = endpointResolver;
 
-        JwtBuilder = new JwtBuilder(DiscoveryDocument, JwksDocument, EndpointResolver);
+        JwtBuilder = new JwtBuilder(DiscoveryDocument, JwksDocument);
 
         var userInteraction = serviceProvider.GetRequiredService<IOptionsSnapshot<UserInteraction>>();
         UserInteraction = userInteraction.Value;

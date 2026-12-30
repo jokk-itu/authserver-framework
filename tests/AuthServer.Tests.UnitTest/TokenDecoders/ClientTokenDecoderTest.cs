@@ -81,7 +81,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -93,7 +93,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
                 UseJwkHeaderSignatureValidation = true
             },
@@ -125,7 +124,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
             AdditionalHeaderClaims = new Dictionary<string, object>
             {
@@ -141,7 +140,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
                 UseJwkHeaderSignatureValidation = true
             },
@@ -173,7 +171,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
             AdditionalHeaderClaims = new Dictionary<string, object>
             {
@@ -189,7 +187,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
                 UseJwkHeaderSignatureValidation = true
             },
@@ -227,7 +224,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(-1),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -239,7 +236,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -276,7 +272,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -288,7 +284,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -325,7 +320,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = "invalid_token_type"
         });
 
@@ -337,7 +332,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -374,7 +368,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -386,7 +380,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -435,7 +428,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true
             },
             CancellationToken.None);
@@ -472,7 +464,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = ["invalid_signing_key"],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -515,7 +506,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = "invalid_encryption_encoding",
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -558,7 +548,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -601,7 +590,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -649,7 +637,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -688,7 +675,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -700,7 +687,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [SigningAlg.RsaSha256.GetDescription()],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -745,7 +731,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -757,7 +743,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -798,7 +783,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -814,7 +799,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -854,7 +838,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -867,7 +851,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -912,7 +895,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -927,7 +910,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = EncryptionEnc.Aes128CbcHmacSha256.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -967,7 +949,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -980,7 +962,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -1020,7 +1001,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(120),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -1033,7 +1014,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -1090,7 +1070,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             Expires = now.AddSeconds(60),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -1103,7 +1083,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -1161,7 +1140,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -1176,7 +1155,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = encryptionEnc.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);
@@ -1233,7 +1211,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
-            Audience = EndpointResolver.TokenEndpoint,
+            Audience = DiscoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
 
@@ -1248,7 +1226,6 @@ public class ClientTokenDecoderTest : BaseUnitTest
                 EncryptionEncoding = encryptionEnc.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = ClientTokenAudience.TokenEndpoint,
                 ValidateLifetime = true,
             },
             CancellationToken.None);

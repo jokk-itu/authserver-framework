@@ -63,7 +63,6 @@ internal class SecureRequestService : ISecureRequestService
                 SigningAlgorithms = signingAlgorithms,
                 EncryptionAlgorithm = client.RequestObjectEncryptionAlg?.GetDescription(),
                 EncryptionEncoding = client.RequestObjectEncryptionEnc?.GetDescription(),
-                Audience = audience,
                 ClientId = clientId,
                 SubjectId = clientId,
                 TokenType = TokenTypeHeaderConstants.RequestObjectToken

@@ -1,8 +1,6 @@
 ﻿using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using AuthServer.Authentication.Abstractions;
 using AuthServer.Constants;
-using AuthServer.Endpoints.Abstractions;
 using AuthServer.Enums;
 using AuthServer.Extensions;
 using AuthServer.Helpers;
@@ -24,12 +22,12 @@ internal class ClientTokenDecoder : IClientTokenDecoder
     private readonly IMetricService _metricService;
     private readonly IOptionsSnapshot<JwksDocument> _jwkDocumentOptions;
     private readonly IOptionsSnapshot<TokenValidationOptions> _tokenValidationOptions;
-    private readonly IEndpointResolver _endpointResolver;
+    private readonly IOptionsSnapshot<DiscoveryDocument> _discoveryDocumentOptions;
 
     public ClientTokenDecoder(
         IOptionsSnapshot<JwksDocument> jwkDocumentOptions,
         IOptionsSnapshot<TokenValidationOptions> tokenValidationOptions,
-        IEndpointResolver endpointResolver,
+        IOptionsSnapshot<DiscoveryDocument> discoveryDocumentOptions,
         ILogger<ClientTokenDecoder> logger,
         ITokenReplayCache tokenReplayCache,
         IClientJwkService clientJwkService,
@@ -37,7 +35,7 @@ internal class ClientTokenDecoder : IClientTokenDecoder
     {
         _jwkDocumentOptions = jwkDocumentOptions;
         _tokenValidationOptions = tokenValidationOptions;
-        _endpointResolver = endpointResolver;
+        _discoveryDocumentOptions = discoveryDocumentOptions;
         _logger = logger;
         _tokenReplayCache = tokenReplayCache;
         _clientJwkService = clientJwkService;
@@ -123,7 +121,7 @@ internal class ClientTokenDecoder : IClientTokenDecoder
             ClockSkew = _tokenValidationOptions.Value.ClockSkew,
             ValidTypes = [arguments.TokenType],
             ValidIssuer = arguments.ClientId,
-            ValidAudiences = [GetAudience(arguments.Audience)],
+            ValidAudiences = [_discoveryDocumentOptions.Value.Issuer],
             ValidAlgorithms = GetAlgorithms(arguments),
             IssuerSigningKeys = issuerSigningKeys,
             TokenReplayCache = _tokenReplayCache,
@@ -265,19 +263,5 @@ internal class ClientTokenDecoder : IClientTokenDecoder
             _logger.LogInformation(e, "Jwk header validation failed");
             return null;
         }
-    }
-
-    private string GetAudience(ClientTokenAudience audience)
-    {
-        return audience switch
-        {
-            ClientTokenAudience.TokenEndpoint => _endpointResolver.TokenEndpoint,
-            ClientTokenAudience.AuthorizationEndpoint => _endpointResolver.AuthorizationEndpoint,
-            ClientTokenAudience.IntrospectionEndpoint => _endpointResolver.IntrospectionEndpoint,
-            ClientTokenAudience.RevocationEndpoint => _endpointResolver.RevocationEndpoint,
-            ClientTokenAudience.PushedAuthorizationEndpoint => _endpointResolver.PushedAuthorizationEndpoint,
-            ClientTokenAudience.DeviceAuthorizationEndpoint => _endpointResolver.DeviceAuthorizationEndpoint,
-            _ => throw new SwitchExpressionException(audience)
-        };
     }
 }

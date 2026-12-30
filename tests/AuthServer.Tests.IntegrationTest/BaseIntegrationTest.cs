@@ -116,7 +116,7 @@ public abstract class BaseIntegrationTest : IClassFixture<WebApplicationFactory<
 
     protected IEndpointResolver EndpointResolver { get; }
 
-    protected JwtBuilder JwtBuilder => new (DiscoveryDocument, JwksDocument, EndpointResolver);
+    protected JwtBuilder JwtBuilder => new (DiscoveryDocument, JwksDocument);
 
     protected const string LevelOfAssuranceLow = AuthenticationContextReferenceConstants.LevelOfAssuranceLow;
     protected const string LevelOfAssuranceSubstantial = AuthenticationContextReferenceConstants.LevelOfAssuranceSubstantial;

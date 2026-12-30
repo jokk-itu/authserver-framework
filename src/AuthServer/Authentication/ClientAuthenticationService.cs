@@ -144,7 +144,6 @@ internal class ClientAuthenticationService : IClientAuthenticationService
                 EncryptionEncoding = client.TokenEndpointAuthEncryptionEnc?.GetDescription(),
                 ClientId = clientId,
                 SubjectId = clientId,
-                Audience = clientAssertionAuthentication.Audience,
                 ValidateLifetime = true
             },
             cancellationToken);

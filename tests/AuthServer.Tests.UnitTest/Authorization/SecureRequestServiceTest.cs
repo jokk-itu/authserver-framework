@@ -60,7 +60,6 @@ public class SecureRequestServiceTest : BaseUnitTest
                     y =>
                         y.ValidateLifetime &&
                         y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
-                        y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
                 CancellationToken.None))
@@ -101,7 +100,6 @@ public class SecureRequestServiceTest : BaseUnitTest
                     y =>
                         y.ValidateLifetime &&
                         y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
-                        y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
                 CancellationToken.None))
@@ -170,7 +168,6 @@ public class SecureRequestServiceTest : BaseUnitTest
                         y.SigningAlgorithms.Contains(SigningAlg.RsaSha256.GetDescription()) &&
                         y.EncryptionEncoding == EncryptionEnc.Aes128CbcHmacSha256.GetDescription() &&
                         y.EncryptionAlgorithm == EncryptionAlg.EcdhEsA128KW.GetDescription() &&
-                        y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
                 CancellationToken.None))
@@ -268,7 +265,6 @@ public class SecureRequestServiceTest : BaseUnitTest
                     y =>
                         y.ValidateLifetime &&
                         y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
-                        y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
                 CancellationToken.None))
@@ -343,7 +339,6 @@ public class SecureRequestServiceTest : BaseUnitTest
                     y =>
                         y.ValidateLifetime &&
                         y.SigningAlgorithms.Single() == SigningAlg.RsaSha256.GetDescription() &&
-                        y.Audience == ClientTokenAudience.AuthorizationEndpoint &&
                         y.ClientId == client.Id &&
                         y.TokenType == TokenTypeHeaderConstants.RequestObjectToken),
                 CancellationToken.None))

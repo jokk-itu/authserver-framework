@@ -74,7 +74,7 @@ public class DPoPServiceTest : BaseUnitTest
             claims.Add(ClaimNameConstants.Htm, htm);
         }
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -108,7 +108,7 @@ public class DPoPServiceTest : BaseUnitTest
             claims.Add(ClaimNameConstants.Htu, htu);
         }
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -136,7 +136,7 @@ public class DPoPServiceTest : BaseUnitTest
             { ClaimNameConstants.Htu, "https://localhost:5000/connect/par" }
         };
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -167,7 +167,7 @@ public class DPoPServiceTest : BaseUnitTest
             { ClaimNameConstants.Htu, "https://localhost:5000/connect/par" }
         };
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -198,7 +198,7 @@ public class DPoPServiceTest : BaseUnitTest
             { ClaimNameConstants.Nonce, CryptographyHelper.GetRandomString(16) }
         };
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -239,7 +239,7 @@ public class DPoPServiceTest : BaseUnitTest
             { ClaimNameConstants.Nonce, expiredNonce }
         };
         var jwks = ClientJwkBuilder.GetClientJwks();
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);
@@ -275,7 +275,7 @@ public class DPoPServiceTest : BaseUnitTest
         var jwks = ClientJwkBuilder.GetClientJwks();
         var jsonWebKey = new JsonWebKeySet(jwks.PublicJwks).Keys.First(x => x.Use == JsonWebKeyUseNames.Sig);
         var jkt = Base64UrlEncoder.Encode(jsonWebKey.ComputeJwkThumbprint());
-        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks, ClientTokenAudience.PushedAuthorizationEndpoint);
+        var dPoP = JwtBuilder.GetDPoPToken(claims, client.Id, jwks);
 
         // Act
         var validationResult = await dPoPService.ValidateDPoP(dPoP, client.Id, CancellationToken.None);

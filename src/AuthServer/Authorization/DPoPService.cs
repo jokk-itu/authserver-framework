@@ -43,7 +43,6 @@ internal class DPoPService : IDPoPService
     public async Task<DPoPValidationResult> ValidateDPoP(string dPoP, string clientId, CancellationToken cancellationToken)
     {
         var requestUrl = new Uri(_httpContextAccessor.HttpContext!.Request.GetDisplayUrl()).GetLeftPart(UriPartial.Path);
-        var audience = _endpointResolver.Convert(requestUrl);
 
         var validatedDPoPToken = await _clientTokenDecoder.Validate(
             dPoP,
@@ -53,8 +52,7 @@ internal class DPoPService : IDPoPService
                 SigningAlgorithms = _discoveryDocumentOptions.Value.DPoPSigningAlgValuesSupported.ToList(),
                 TokenType = TokenTypeHeaderConstants.DPoPToken,
                 ValidateLifetime = true,
-                UseJwkHeaderSignatureValidation = true,
-                Audience = audience
+                UseJwkHeaderSignatureValidation = true
             },
             cancellationToken);
 

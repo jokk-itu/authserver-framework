@@ -13,16 +13,13 @@ public class JwtBuilder
 {
     private readonly DiscoveryDocument _discoveryDocument;
     private readonly JwksDocument _jwksDocument;
-    private readonly IEndpointResolver _endpointResolver;
 
     public JwtBuilder(
         DiscoveryDocument discoveryDocument,
-        JwksDocument jwksDocument,
-        IEndpointResolver endpointResolver)
+        JwksDocument jwksDocument)
     {
         _discoveryDocument = discoveryDocument;
         _jwksDocument = jwksDocument;
-        _endpointResolver = endpointResolver;
     }
 
     public string GetPrivateKeyJwt(string clientId, string privateJwks, ClientTokenAudience audience)
@@ -42,7 +39,7 @@ public class JwtBuilder
             Expires = now.AddSeconds(30),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = MapToAudience(audience),
+            Audience = _discoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
             Claims = claims
         });
@@ -64,7 +61,7 @@ public class JwtBuilder
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
-            Audience = MapToAudience(audience),
+            Audience = _discoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.PrivateKeyToken
         });
     }
@@ -83,7 +80,7 @@ public class JwtBuilder
             Expires = now.AddSeconds(30),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = MapToAudience(audience),
+            Audience = _discoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.RequestObjectToken,
             Claims = claims
         });
@@ -182,7 +179,7 @@ public class JwtBuilder
         });
     }
 
-    public string GetDPoPToken(Dictionary<string, object> claims, string clientId, ClientJwkBuilder.ClientJwks jwks, ClientTokenAudience audience)
+    public string GetDPoPToken(Dictionary<string, object> claims, string clientId, ClientJwkBuilder.ClientJwks jwks)
     {
         var privateJwks = new JsonWebKeySet(jwks.PrivateJwks);
         var publicJwks = new JsonWebKeySet(jwks.PublicJwks);
@@ -200,7 +197,7 @@ public class JwtBuilder
             Expires = now.AddSeconds(30),
             IssuedAt = now,
             SigningCredentials = signingCredentials,
-            Audience = MapToAudience(audience),
+            Audience = _discoveryDocument.Issuer,
             TokenType = TokenTypeHeaderConstants.DPoPToken,
             Claims = claims,
             AdditionalHeaderClaims = new Dictionary<string, object>
@@ -209,18 +206,4 @@ public class JwtBuilder
             }
         });
     }
-
-    private string MapToAudience(ClientTokenAudience audience)
-        => audience switch
-        {
-            ClientTokenAudience.AuthorizationEndpoint => _endpointResolver.AuthorizationEndpoint,
-            ClientTokenAudience.TokenEndpoint => _endpointResolver.TokenEndpoint,
-            ClientTokenAudience.IntrospectionEndpoint => _endpointResolver.IntrospectionEndpoint,
-            ClientTokenAudience.RevocationEndpoint => _endpointResolver.RevocationEndpoint,
-            ClientTokenAudience.PushedAuthorizationEndpoint => _endpointResolver.PushedAuthorizationEndpoint,
-            ClientTokenAudience.UserinfoEndpoint => _endpointResolver.UserinfoEndpoint,
-            ClientTokenAudience.GrantManagementEndpoint => _endpointResolver.GrantManagementEndpoint,
-            ClientTokenAudience.DeviceAuthorizationEndpoint => _endpointResolver.DeviceAuthorizationEndpoint,
-            _ => throw new ArgumentException("unknown value", nameof(audience))
-        };
 }

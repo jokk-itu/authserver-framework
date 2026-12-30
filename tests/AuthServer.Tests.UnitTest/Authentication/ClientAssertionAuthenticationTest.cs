@@ -134,8 +134,9 @@ public class ClientAssertionAuthenticationTest(ITestOutputHelper outputHelper) :
         tokenDecoder
             .Setup(x => x.Validate(token,
                 It.Is<ClientTokenDecodeArguments>(a =>
-                    a.ValidateLifetime && a.TokenType == TokenTypeHeaderConstants.PrivateKeyToken &&
-                    a.ClientId == client.Id && a.Audience == ClientTokenAudience.TokenEndpoint),
+                    a.ValidateLifetime
+                    && a.TokenType == TokenTypeHeaderConstants.PrivateKeyToken
+                    && a.ClientId == client.Id),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(jsonWebToken)
             .Verifiable();
@@ -180,8 +181,9 @@ public class ClientAssertionAuthenticationTest(ITestOutputHelper outputHelper) :
         tokenDecoder
             .Setup(x => x.Validate(token,
                 It.Is<ClientTokenDecodeArguments>(a =>
-                    a.ValidateLifetime && a.TokenType == TokenTypeHeaderConstants.PrivateKeyToken &&
-                    a.ClientId == client.Id && a.Audience == ClientTokenAudience.TokenEndpoint),
+                    a.ValidateLifetime
+                    && a.TokenType == TokenTypeHeaderConstants.PrivateKeyToken
+                    && a.ClientId == client.Id),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(jsonWebToken)
             .Verifiable();
