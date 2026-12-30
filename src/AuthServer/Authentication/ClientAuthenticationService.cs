@@ -138,7 +138,7 @@ internal class ClientAuthenticationService : IClientAuthenticationService
             clientAssertionAuthentication.ClientAssertion,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [client.TokenEndpointAuthSigningAlg!.GetDescription()],
                 EncryptionAlgorithm = client.TokenEndpointAuthEncryptionAlg?.GetDescription(),
                 EncryptionEncoding = client.TokenEndpointAuthEncryptionEnc?.GetDescription(),

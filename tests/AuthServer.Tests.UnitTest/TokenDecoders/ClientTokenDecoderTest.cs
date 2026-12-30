@@ -82,7 +82,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -90,7 +90,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -125,7 +125,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication,
             AdditionalHeaderClaims = new Dictionary<string, object>
             {
                 { ClaimNameConstants.Jwk, "invalid_jwk" }
@@ -137,7 +137,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -172,7 +172,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication,
             AdditionalHeaderClaims = new Dictionary<string, object>
             {
                 { ClaimNameConstants.Jwk, JsonSerializer.Serialize(signingKey) }
@@ -184,7 +184,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -225,7 +225,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -233,7 +233,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -273,7 +273,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -281,7 +281,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -329,7 +329,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -369,7 +369,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -377,7 +377,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -417,7 +417,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = "invalid_audience",
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -425,7 +425,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true
@@ -461,7 +461,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = ["invalid_signing_key"],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -500,7 +500,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [JwsAlgConstants.RsaSha256],
                 EncryptionAlgorithm = EncryptionAlg.RsaOAEP.GetDescription(),
                 EncryptionEncoding = "invalid_encryption_encoding",
@@ -542,7 +542,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [JwsAlgConstants.RsaSha256],
                 EncryptionAlgorithm = "invalid_encryption_algorithm",
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
@@ -584,7 +584,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [JwsAlgConstants.RsaSha256],
                 EncryptionAlgorithm = JweAlgConstants.EcdhEsA128KW,
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
@@ -631,7 +631,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [JwsAlgConstants.RsaSha256],
                 EncryptionAlgorithm = JweAlgConstants.EcdhEsA128KW,
                 EncryptionEncoding = JweEncConstants.Aes128CbcHmacSha256,
@@ -676,7 +676,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -684,7 +684,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [SigningAlg.RsaSha256.GetDescription()],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -732,7 +732,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -740,7 +740,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -784,7 +784,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         tokenReplayCache
@@ -796,7 +796,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 ValidateLifetime = true,
@@ -839,7 +839,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -847,7 +847,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
@@ -896,7 +896,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -904,7 +904,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 EncryptionAlgorithm = EncryptionAlg.RsaOAEP.GetDescription(),
                 EncryptionEncoding = EncryptionEnc.Aes128CbcHmacSha256.GetDescription(),
@@ -950,7 +950,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -958,7 +958,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
@@ -1002,7 +1002,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -1010,7 +1010,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
@@ -1071,7 +1071,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -1079,7 +1079,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 ClientId = clientId,
                 SubjectId = clientId,
@@ -1141,7 +1141,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -1149,7 +1149,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 EncryptionAlgorithm = encryptionAlg.GetDescription(),
                 EncryptionEncoding = encryptionEnc.GetDescription(),
@@ -1212,7 +1212,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
             Audience = DiscoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
 
         // Act
@@ -1220,7 +1220,7 @@ public class ClientTokenDecoderTest : BaseUnitTest
             clientJwt,
             new ClientTokenDecodeArguments
             {
-                TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+                TokenType = TokenTypeHeaderConstants.ClientAuthentication,
                 SigningAlgorithms = [signingKey.Alg],
                 EncryptionAlgorithm = encryptionAlg.GetDescription(),
                 EncryptionEncoding = encryptionEnc.GetDescription(),

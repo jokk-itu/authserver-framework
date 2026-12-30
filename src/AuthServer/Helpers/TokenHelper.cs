@@ -30,7 +30,7 @@ internal static class TokenHelper
             TokenTypeHeaderConstants.UserinfoToken => TokenTypeTag.UserinfoToken,
             TokenTypeHeaderConstants.DPoPToken => TokenTypeTag.DPoPToken,
             TokenTypeHeaderConstants.LogoutToken => TokenTypeTag.LogoutToken,
-            TokenTypeHeaderConstants.PrivateKeyToken => TokenTypeTag.ClientAssertion,
+            TokenTypeHeaderConstants.ClientAuthentication => TokenTypeTag.ClientAssertion,
             TokenTypeHeaderConstants.RequestObjectToken => TokenTypeTag.RequestObject,
             _ => throw new ArgumentException($"token typ header is unknown {typHeader}", nameof(typHeader))
         };

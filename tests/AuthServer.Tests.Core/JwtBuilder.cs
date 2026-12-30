@@ -40,7 +40,7 @@ public class JwtBuilder
             IssuedAt = now,
             SigningCredentials = signingCredentials,
             Audience = _discoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken,
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication,
             Claims = claims
         });
     }
@@ -62,7 +62,7 @@ public class JwtBuilder
             SigningCredentials = signingCredentials,
             EncryptingCredentials = encryptingCredentials,
             Audience = _discoveryDocument.Issuer,
-            TokenType = TokenTypeHeaderConstants.PrivateKeyToken
+            TokenType = TokenTypeHeaderConstants.ClientAuthentication
         });
     }
 

@@ -5,7 +5,7 @@
 /// </summary>
 internal static class TokenTypeHeaderConstants
 {
-    public const string PrivateKeyToken = "pk+jwt";
+    public const string ClientAuthentication = "client-authentication+jwt";
     public const string AccessToken = "at+jwt";
     public const string RefreshToken = "refresh+jwt";
     public const string IdToken = "id+jwt";
