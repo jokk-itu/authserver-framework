@@ -22,7 +22,7 @@
         [ new RowCellDefinition("jti"), new RowCellDefinition("Required. Unique id of the token") ],
         [ new RowCellDefinition("exp"), new RowCellDefinition("Required. Expiration time of the token") ],
         [ new RowCellDefinition("iat"), new RowCellDefinition("Optional. Time at which the token was issued") ],
-        [ new RowCellDefinition("typ"), new RowCellDefinition("Required. Type of token, which must be: pk+jwt") ]
+        [ new RowCellDefinition("typ"), new RowCellDefinition("Required. Type of token, which must be: client-authentication+jwt") ]
     ];
 </script>
 
