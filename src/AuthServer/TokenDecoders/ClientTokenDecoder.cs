@@ -133,11 +133,8 @@ internal class ClientTokenDecoder : IClientTokenDecoder
 
         var jsonWebToken = (validationResult.SecurityToken as JsonWebToken)!;
 
-        var isSubjectValidationRequired = !string.IsNullOrWhiteSpace(arguments.SubjectId);
-        var isSubjectValid = arguments.SubjectId == jsonWebToken.Subject;
-        if (isSubjectValidationRequired && !isSubjectValid)
+        if (!IsSubjectClaimValid(arguments, jsonWebToken))
         {
-            _logger.LogWarning("Subject {ActualSubject} mismatch. Expected {ExpectedSubject}", jsonWebToken.Subject, arguments.SubjectId);
             return null;
         }
 
@@ -168,6 +165,19 @@ internal class ClientTokenDecoder : IClientTokenDecoder
         if (notBefore < DateTime.UtcNow.Subtract(_tokenValidationOptions.Value.ClientTokenLifetimeWindow))
         {
             _logger.LogWarning("Token nbf claim {NotBefore} is too far in the past", notBefore);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool IsSubjectClaimValid(ClientTokenDecodeArguments arguments, JsonWebToken jsonWebToken)
+    {
+        var isSubjectValidationRequired = !string.IsNullOrWhiteSpace(arguments.SubjectId);
+        var isSubjectValid = arguments.SubjectId == jsonWebToken.Subject;
+        if (isSubjectValidationRequired && !isSubjectValid)
+        {
+            _logger.LogWarning("Subject {ActualSubject} mismatch. Expected {ExpectedSubject}", jsonWebToken.Subject, arguments.SubjectId);
             return false;
         }
 
