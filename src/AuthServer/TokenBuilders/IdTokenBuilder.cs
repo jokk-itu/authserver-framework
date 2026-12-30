@@ -136,11 +136,11 @@ internal class IdTokenBuilder : ITokenBuilder<IdTokenArguments>
         var encryptionAlg = idTokenBuildEntity.EncryptionAlg;
         var encryptionEnc = idTokenBuildEntity.EncryptionEnc;
 
-        if (idTokenArguments.EncyptorClientId is not null)
+        if (idTokenArguments.EncryptorClientId is not null)
         {
             var encryptorClient = (await _identityContext
                 .Set<Client>()
-                .FindAsync([idTokenArguments.EncyptorClientId], cancellationToken))!;
+                .FindAsync([idTokenArguments.EncryptorClientId], cancellationToken))!;
 
             encryptionAlg = encryptorClient.IdTokenEncryptedResponseAlg;
             encryptionEnc = encryptorClient.IdTokenEncryptedResponseEnc;
