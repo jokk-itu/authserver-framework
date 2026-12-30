@@ -37,22 +37,6 @@ internal class EndpointResolver : IEndpointResolver
         DeviceAuthorizationEndpoint = $"{issuer}/connect/device-authorization";
     }
 
-    public string Convert(ClientTokenAudience clientTokenAudience)
-    {
-        return clientTokenAudience switch
-        {
-            ClientTokenAudience.AuthorizationEndpoint => AuthorizationEndpoint,
-            ClientTokenAudience.TokenEndpoint => TokenEndpoint,
-            ClientTokenAudience.UserinfoEndpoint => UserinfoEndpoint,
-            ClientTokenAudience.IntrospectionEndpoint => IntrospectionEndpoint,
-            ClientTokenAudience.RevocationEndpoint => RevocationEndpoint,
-            ClientTokenAudience.PushedAuthorizationEndpoint => PushedAuthorizationEndpoint,
-            ClientTokenAudience.GrantManagementEndpoint => GrantManagementEndpoint,
-            ClientTokenAudience.DeviceAuthorizationEndpoint => DeviceAuthorizationEndpoint,
-            _ => throw new ArgumentException("is not mappable to an endpoint", nameof(clientTokenAudience))
-        };
-    }
-
     public ClientTokenAudience Convert(string endpoint)
     {
         if (endpoint == AuthorizationEndpoint)
