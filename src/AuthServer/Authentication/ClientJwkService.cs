@@ -53,7 +53,7 @@ internal class ClientJwkService : IClientJwkService
         }
 
         _logger.LogDebug("Refreshing jwks for client {ClientId}", clientId);
-        var jwks = await RefreshJwks(clientId, client.JwksUri!, cancellationToken);
+        var jwks = await RefreshJwks(clientId, client.JwksUri, cancellationToken);
         var jsonWebKeySet = JsonWebKeySet.Create(jwks);
         if (jsonWebKeySet.Keys.Any(x => x.HasPrivateKey))
         {
