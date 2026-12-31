@@ -98,7 +98,7 @@ internal class TokenExchangeRequestValidator : BaseTokenValidator, IRequestValid
             }
 
             if (subjectTokenResult.MayAct is not null
-                && subjectTokenResult.MayAct!.Sub != actorTokenResult.Sub)
+                && subjectTokenResult.MayAct.Sub != actorTokenResult.Sub)
             {
                 return TokenError.ActorIsUnauthorizedForSubjectToken;
             }
