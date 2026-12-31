@@ -63,7 +63,7 @@ internal class AuthorizationGrantRepository : IAuthorizationGrantRepository
             .SingleAsync(cancellationToken);
 
         var deviceCode = (await _identityContext.Set<DeviceCode>().FindAsync([deviceCodeId], cancellationToken))!;
-        deviceCodeGrant.DeviceCodes.Add(deviceCode);
+        deviceCode.DeviceCodeGrant = deviceCodeGrant;
 
         await UpdateAuthorizationGrant(deviceCodeGrant, authenticationContextReference, authenticationMethodReferences, cancellationToken);
 

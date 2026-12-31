@@ -17,7 +17,7 @@ public class DeviceCode : Code
 
     public DateTime? LatestPoll { get; private set; }
     public int CurrentInterval { get; private set; }
-    public DeviceCodeGrant? DeviceCodeGrant { get; private set; }
+    public DeviceCodeGrant? DeviceCodeGrant { get; set; }
     public DateTime? RevokedAt { get; private set; }
 
     public void IncrementInterval(int interval)
