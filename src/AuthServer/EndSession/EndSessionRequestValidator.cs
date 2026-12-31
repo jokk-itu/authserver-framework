@@ -44,7 +44,7 @@ internal class EndSessionRequestValidator : IRequestValidator<EndSessionRequest,
 
         if (!string.IsNullOrEmpty(request.IdTokenHint))
         {
-            var token = await _serverTokenDecoder.Validate(request.IdTokenHint!, new ServerTokenDecodeArguments
+            var token = await _serverTokenDecoder.Validate(request.IdTokenHint, new ServerTokenDecodeArguments
             {
                 ValidateLifetime = false,
                 TokenTypes = [TokenTypeHeaderConstants.IdToken],
