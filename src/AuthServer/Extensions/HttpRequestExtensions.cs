@@ -26,7 +26,7 @@ internal static class HttpRequestExtensions
         var isClientSecretBasic = !string.IsNullOrWhiteSpace(clientId) && !string.IsNullOrWhiteSpace(clientSecret);
 
         return isClientSecretBasic
-            ? new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, clientId, clientSecret!)
+            ? new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, clientId, clientSecret)
             : null;
     }
 }
