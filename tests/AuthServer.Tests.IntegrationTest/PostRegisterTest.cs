@@ -19,11 +19,12 @@ public class PostRegisterTest : BaseIntegrationTest
     public async Task PostRegister_AuthorizationCodeAndRefreshToken_ExpectAllValues()
     {
         // Arrange
+        const string callbackUri = "https://webapp.authserver.dk/callback";
         var arguments = new Dictionary<string, object>
         {
             { Parameter.ClientName, "webapp" },
             { Parameter.GrantTypes, new[] { GrantTypeConstants.AuthorizationCode, GrantTypeConstants.RefreshToken } },
-            { Parameter.RedirectUris, new[] { "https://webapp.authserver.dk/callback" } }
+            { Parameter.RedirectUris, new[] { callbackUri } }
         };
         var request = new HttpRequestMessage(HttpMethod.Post, "connect/register")
         {
@@ -45,7 +46,7 @@ public class PostRegisterTest : BaseIntegrationTest
             x => Assert.Equal(GrantTypeConstants.RefreshToken, x));
         Assert.NotNull(registerResponse.RedirectUris);
         Assert.Single(registerResponse.RedirectUris);
-        Assert.Single(registerResponse.RedirectUris, x => x == "https://webapp.authserver.dk/callback");
+        Assert.Single(registerResponse.RedirectUris, x => x == callbackUri);
     }
 
     [Fact]
@@ -79,10 +80,11 @@ public class PostRegisterTest : BaseIntegrationTest
     public async Task PostRegister_DefaultValues_ExpectDefaultValuedClient()
     {
         // Arrange
+        const string callbackUri = "https://webapp.authserver.dk/callback";
         var arguments = new Dictionary<string, object>
         {
             { Parameter.ClientName, "webapp" },
-            { Parameter.RedirectUris, new[] { "https://webapp.authserver.dk/callback" } }
+            { Parameter.RedirectUris, new[] { callbackUri } }
         };
         var request = new HttpRequestMessage(HttpMethod.Post, "connect/register")
         {
@@ -101,7 +103,7 @@ public class PostRegisterTest : BaseIntegrationTest
 
         Assert.NotNull(registerResponse.RedirectUris);
         Assert.Single(registerResponse.RedirectUris);
-        Assert.Single(registerResponse.RedirectUris, x => x == "https://webapp.authserver.dk/callback");
+        Assert.Single(registerResponse.RedirectUris, x => x == callbackUri);
 
         Assert.Single(registerResponse.GrantTypes);
         Assert.Single(registerResponse.GrantTypes, x => x == GrantTypeConstants.AuthorizationCode);
