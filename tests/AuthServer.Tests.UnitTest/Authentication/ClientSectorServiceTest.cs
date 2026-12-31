@@ -34,10 +34,13 @@ public class ClientSectorServiceTest : BaseUnitTest
 
         var clientSectorService = serviceProvider.GetRequiredService<IClientSectorService>();
 
+        const string sectorUri = "https://client.authserver.dk/sector";
+        const string jwksUri = "https://client.authserver.dk/jwks";
+
         // Act
         var hasUris = await clientSectorService.ContainsSectorDocument(
-            new Uri("https://client.authserver.dk/sector"),
-            ["https://client.authserver.dk/jwks"],
+            new Uri(sectorUri),
+            [jwksUri],
             CancellationToken.None);
 
         // Arrange
@@ -52,7 +55,8 @@ public class ClientSectorServiceTest : BaseUnitTest
         var httpClientFactory = new Mock<IHttpClientFactory>();
         var serviceProvider = BuildServiceProvider(services =>
         {
-            var sectorDocument = new [] { "https://client.authserver.dk/callback" };
+            const string callbackUri = "https://client.authserver.dk/callback";
+            var sectorDocument = new [] { callbackUri };
             var requestHandler = new DelegatingHandlerStub(JsonSerializer.Serialize(sectorDocument), MimeTypeConstants.Json, HttpStatusCode.OK);
             httpClientFactory
                 .Setup(x => x.CreateClient(HttpClientNameConstants.ClientSector))
@@ -64,10 +68,13 @@ public class ClientSectorServiceTest : BaseUnitTest
 
         var clientSectorService = serviceProvider.GetRequiredService<IClientSectorService>();
 
+        const string sectorUri = "https://client.authserver.dk/sector";
+        const string jwksUri = "https://client.authserver.dk/jwks";
+
         // Act
         var hasUris = await clientSectorService.ContainsSectorDocument(
-            new Uri("https://client.authserver.dk/sector"),
-            ["https://client.authserver.dk/jwks"],
+            new Uri(sectorUri),
+            [jwksUri],
             CancellationToken.None);
 
         // Arrange
@@ -79,10 +86,11 @@ public class ClientSectorServiceTest : BaseUnitTest
     public async Task ContainsSectorDocument_DocumentContainsUris_ExpectTrue()
     {
         // Arrange
+        const string jwksUri = "https://client.authserver.dk/jwks";
         var httpClientFactory = new Mock<IHttpClientFactory>();
         var serviceProvider = BuildServiceProvider(services =>
         {
-            var sectorDocument = new[] { "https://client.authserver.dk/jwks" };
+            var sectorDocument = new[] { jwksUri };
             var requestHandler = new DelegatingHandlerStub(JsonSerializer.Serialize(sectorDocument), MimeTypeConstants.Json, HttpStatusCode.OK);
             httpClientFactory
                 .Setup(x => x.CreateClient(HttpClientNameConstants.ClientSector))
@@ -94,10 +102,12 @@ public class ClientSectorServiceTest : BaseUnitTest
 
         var clientSectorService = serviceProvider.GetRequiredService<IClientSectorService>();
 
+        const string sectorUri = "https://client.authserver.dk/sector";
+
         // Act
         var hasUris = await clientSectorService.ContainsSectorDocument(
-            new Uri("https://client.authserver.dk/sector"),
-            ["https://client.authserver.dk/jwks"],
+            new Uri(sectorUri),
+            [jwksUri],
             CancellationToken.None);
 
         // Arrange
