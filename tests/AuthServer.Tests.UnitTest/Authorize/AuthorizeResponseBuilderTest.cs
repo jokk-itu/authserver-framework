@@ -66,7 +66,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<StatusCodeHttpResult>(response);
+        Assert.IsType<StatusCodeHttpResult>(response);
         
         var statusCodeResult = response as StatusCodeHttpResult;
         Assert.Equal(303, statusCodeResult!.StatusCode);
@@ -116,7 +116,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<RedirectResult>(response);
+        Assert.IsType<RedirectResult>(response);
 
         var redirectResult = (response as RedirectResult)!;
         Assert.False(redirectResult.Permanent);
@@ -158,7 +158,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<StatusCodeHttpResult>(response);
+        Assert.IsType<StatusCodeHttpResult>(response);
 
         var statusCodeResult = response as StatusCodeHttpResult;
         Assert.Equal(303, statusCodeResult!.StatusCode);
@@ -193,7 +193,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<RedirectResult>(response);
+        Assert.IsType<RedirectResult>(response);
 
         var redirectResult = (response as RedirectResult)!;
         Assert.False(redirectResult.Permanent);
@@ -231,7 +231,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<ContentHttpResult>(response);
+        Assert.IsType<ContentHttpResult>(response);
 
         var contentHttpResult = response as ContentHttpResult;
         Assert.Equal(200, contentHttpResult!.StatusCode);
@@ -271,7 +271,7 @@ public class AuthorizeResponseBuilderTest : BaseUnitTest
             CancellationToken.None);
 
         // Assert
-        Assert.IsAssignableFrom<ContentResult>(response);
+        Assert.IsType<ContentResult>(response);
 
         var contentResult = (response as ContentResult)!;
         Assert.Equal(200, contentResult.StatusCode);
