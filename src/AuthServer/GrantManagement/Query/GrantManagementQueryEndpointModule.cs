@@ -14,8 +14,9 @@ internal class GrantManagementQueryEndpointModule : IEndpointModule
 {
     public void RegisterEndpoint(IEndpointRouteBuilder endpointRouteBuilder)
     {
+        const string pattern = "connect/grants/{grant_id}";
         var queryRouteBuilder = endpointRouteBuilder.MapGet(
-            "connect/grants/{grant_id}",
+            pattern,
             (HttpContext httpContext, [FromKeyedServices(EndpointNameConstants.GrantManagementQuery)] IEndpointHandler endpointHandler,
                 CancellationToken cancellationToken) => endpointHandler.Handle(httpContext, cancellationToken));
 
