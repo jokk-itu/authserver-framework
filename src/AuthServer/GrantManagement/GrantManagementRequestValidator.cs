@@ -48,7 +48,7 @@ internal class GrantManagementRequestValidator : IRequestValidator<GrantManageme
         
         return new GrantManagementValidatedRequest
         { 
-            GrantId = request.GrantId!
+            GrantId = request.GrantId
         };
     }
 }
