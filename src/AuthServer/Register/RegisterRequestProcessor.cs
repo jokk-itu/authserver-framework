@@ -186,7 +186,7 @@ internal class RegisterRequestProcessor : IRequestProcessor<RegisterValidatedReq
         client.ClientAuthenticationContextReferences.Clear();
     }
 
-    private static IReadOnlyCollection<string>? GetNullableList(IReadOnlyCollection<string> collection)
+    private static List<string>? GetNullableList(List<string> collection)
     {
         return collection.Count == 0 ? null : collection;
     }
