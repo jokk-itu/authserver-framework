@@ -19,10 +19,12 @@ public class ValidateDiscoveryDocumentOptionsTest : BaseUnitTest
     {
         // Arrange
         var validateOptions = new ValidateDiscoveryDocumentOptions();
+#pragma warning disable CS8601 // Possible null reference assignment.
         var discoveryDocument = new DiscoveryDocument
         {
             Issuer = issuer
         };
+#pragma warning restore CS8601 // Possible null reference assignment.
 
         // Act
         var validationOptionsResult = validateOptions.Validate(null, discoveryDocument);
