@@ -1,7 +1,6 @@
 ﻿using AuthServer.Authorization.Abstractions;
 using AuthServer.Authorization.Models;
 using AuthServer.Constants;
-using AuthServer.Endpoints.Abstractions;
 using AuthServer.Extensions;
 using AuthServer.Helpers;
 using AuthServer.Options;
@@ -16,7 +15,6 @@ using Microsoft.Extensions.Options;
 namespace AuthServer.Authorization;
 internal class DPoPService : IDPoPService
 {
-    private readonly IEndpointResolver _endpointResolver;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IClientTokenDecoder _clientTokenDecoder;
     private readonly IOptionsSnapshot<DiscoveryDocument> _discoveryDocumentOptions;
@@ -24,14 +22,12 @@ internal class DPoPService : IDPoPService
     private readonly INonceRepository _nonceRepository;
 
     public DPoPService(
-        IEndpointResolver endpointResolver,
         IHttpContextAccessor httpContextAccessor,
         IClientTokenDecoder clientTokenDecoder,
         IOptionsSnapshot<DiscoveryDocument> discoveryDocumentOptions,
         ILogger<DPoPService> logger,
         INonceRepository nonceRepository)
     {
-        _endpointResolver = endpointResolver;
         _httpContextAccessor = httpContextAccessor;
         _clientTokenDecoder = clientTokenDecoder;
         _discoveryDocumentOptions = discoveryDocumentOptions;
