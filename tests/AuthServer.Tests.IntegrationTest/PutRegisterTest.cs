@@ -30,7 +30,7 @@ public class PutRegisterTest : BaseIntegrationTest
         var arguments = new Dictionary<string, object>
         {
             { Parameter.ClientName, "webapp" },
-            { Parameter.RedirectUris, new[] { client } }
+            { Parameter.RedirectUris, new[] { callbackUri } }
         };
         var request = new HttpRequestMessage(HttpMethod.Put, $"connect/register?client_id={client.ClientId}")
         {
