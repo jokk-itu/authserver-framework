@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿
+using System.Net.Http.Headers;
 using System.Text;
 using AuthServer.Authentication.Models;
 using AuthServer.Enums;
@@ -25,7 +26,7 @@ internal static class HttpRequestExtensions
         var isClientSecretBasic = !string.IsNullOrWhiteSpace(clientId) && !string.IsNullOrWhiteSpace(clientSecret);
 
         return isClientSecretBasic
-            ? new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, clientId!, clientSecret!)
+            ? new ClientSecretAuthentication(TokenEndpointAuthMethod.ClientSecretBasic, clientId, clientSecret!)
             : null;
     }
 }
