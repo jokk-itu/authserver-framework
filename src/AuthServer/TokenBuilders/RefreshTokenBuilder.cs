@@ -81,9 +81,12 @@ internal class RefreshTokenBuilder : ITokenBuilder<RefreshTokenArguments>
     private async Task<string> BuildStructuredToken(RefreshTokenArguments arguments, GrantQuery grantQuery)
     {
         var now = DateTime.UtcNow;
+        var refreshTokenExpiration = grantQuery.Client.RefreshTokenExpiration!.Value;
         var refreshToken = new RefreshToken(
-            grantQuery.AuthorizationGrant, grantQuery.Client.Id, _discoveryDocumentOptions.Value.Issuer,
-            string.Join(' ', arguments.Scope), grantQuery.Client.RefreshTokenExpiration!.Value)
+            grantQuery.AuthorizationGrant,
+            grantQuery.Client.Id, _discoveryDocumentOptions.Value.Issuer,
+            string.Join(' ', arguments.Scope),
+            refreshTokenExpiration)
         {
             Jkt = arguments.Jkt
         };
@@ -116,7 +119,7 @@ internal class RefreshTokenBuilder : ITokenBuilder<RefreshTokenArguments>
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             IssuedAt = now,
-            Expires = now.AddSeconds(grantQuery.Client.RefreshTokenExpiration!.Value),
+            Expires = now.AddSeconds(refreshTokenExpiration),
             NotBefore = now,
             Issuer = _discoveryDocumentOptions.Value.Issuer,
             SigningCredentials = signingCredentials,
