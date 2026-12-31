@@ -53,7 +53,7 @@ internal record InteractionResult
             return PromptConstants.None;
         }
 
-        return Error!.Error switch
+        return Error.Error switch
         {
             ErrorCode.AccountSelectionRequired => PromptConstants.SelectAccount,
             ErrorCode.LoginRequired => PromptConstants.Login,
