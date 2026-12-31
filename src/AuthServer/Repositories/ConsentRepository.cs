@@ -282,8 +282,7 @@ internal class ConsentRepository : IConsentRepository
             .Include(x => x.AuthorizationGrantConsents)
             .ThenInclude(x => x.Consent)
             .Include(x => x.Client)
-            .Include(x => x.Session)
-            .ThenInclude(x => x.SubjectIdentifier)
+            .Include(x => x.Session.SubjectIdentifier)
             .SingleAsync(cancellationToken);
     }
 }
