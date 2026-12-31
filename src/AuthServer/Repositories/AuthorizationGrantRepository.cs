@@ -35,14 +35,14 @@ internal class AuthorizationGrantRepository : IAuthorizationGrantRepository
 
     /// <inheritdoc/>
     public async Task UpdateAuthorizationCodeGrant(
-        string authorizationGrantId,
+        string authorizationCodeGrantId,
         string authenticationContextReference,
         IReadOnlyCollection<string> authenticationMethodReferences,
         CancellationToken cancellationToken)
     {
         var authorizationCodeGrant = await _identityContext
             .Set<AuthorizationCodeGrant>()
-            .Where(x => x.Id == authorizationGrantId)
+            .Where(x => x.Id == authorizationCodeGrantId)
             .Include(x => x.AuthenticationMethodReferences)
             .SingleAsync(cancellationToken);
 
