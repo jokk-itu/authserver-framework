@@ -82,7 +82,7 @@ internal class OAuthTokenAuthenticationHandler : AuthenticationHandler<OAuthToke
             new AuthenticationToken
             {
                 Name = Parameter.AccessToken,
-                Value = token!
+                Value = token
             },
             new AuthenticationToken
             {
