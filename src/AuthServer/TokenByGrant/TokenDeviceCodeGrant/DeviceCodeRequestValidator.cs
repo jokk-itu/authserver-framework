@@ -79,7 +79,7 @@ internal class DeviceCodeRequestValidator : BaseTokenValidator, IRequestValidato
         var dPoPResult = await ValidateDPoP(request.DPoP, cachedClient, deviceCode.DPoPJkt, cancellationToken);
         if (dPoPResult?.Error is not null)
         {
-            return dPoPResult.Error!;
+            return dPoPResult.Error;
         }
 
         return new DeviceCodeValidatedRequest
