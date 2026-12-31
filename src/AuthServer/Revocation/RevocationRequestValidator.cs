@@ -84,5 +84,5 @@ internal class RevocationRequestValidator : IRequestValidator<RevocationRequest,
         return validatedToken is null ? null : new TokenValidationResult(validatedToken.Jti, validatedToken.ClientId);
     }
 
-    private record TokenValidationResult(string Jti, string ClientId);
+    private sealed record TokenValidationResult(string Jti, string ClientId);
 }
