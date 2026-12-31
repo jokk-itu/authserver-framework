@@ -127,11 +127,9 @@ internal class AuthorizationGrantRepository : IAuthorizationGrantRepository
         return await _identityContext
             .Set<AuthorizationGrant>()
             .Include(x => x.AuthenticationContextReference)
-            .Include(x => x.Client)
-            .ThenInclude(x => x.ClientAuthenticationContextReferences)
+            .Include(x => x.Client.ClientAuthenticationContextReferences)
             .ThenInclude(x => x.AuthenticationContextReference)
-            .Include(x => x.Session)
-            .ThenInclude(x => x.SubjectIdentifier)
+            .Include(x => x.Session.SubjectIdentifier)
             .Where(AuthorizationGrant.IsActive)
             .Where(x => x.Session.RevokedAt == null)
             .Where(x => x.Id == authorizationGrantId)
