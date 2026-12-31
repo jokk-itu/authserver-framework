@@ -66,7 +66,7 @@ internal class DeviceAuthorizationRequestValidator : BaseAuthorizeValidator, IRe
         
         if (!string.IsNullOrEmpty(request.RequestObject))
         {
-            var newRequest = await _secureRequestService.GetRequestByObject(request.RequestObject!, clientAuthenticationResult.ClientId, ClientTokenAudience.DeviceAuthorizationEndpoint, cancellationToken);
+            var newRequest = await _secureRequestService.GetRequestByObject(request.RequestObject, clientAuthenticationResult.ClientId, ClientTokenAudience.DeviceAuthorizationEndpoint, cancellationToken);
             if (newRequest is null)
             {
                 return DeviceAuthorizationError.InvalidRequest;
