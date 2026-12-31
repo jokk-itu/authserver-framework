@@ -567,12 +567,9 @@ internal class RegisterRequestValidator : IRequestValidator<RegisterRequest, Reg
             return null;
         }
 
-        foreach (var requestUri in request.RequestUris)
+        if (request.RequestUris.Any(requestUri => !UrlHelper.IsUrlValidForWebClient(requestUri)))
         {
-            if (!UrlHelper.IsUrlValidForWebClient(requestUri))
-            {
-                return RegisterError.InvalidRequestUris;
-            }
+            return RegisterError.InvalidRequestUris;
         }
 
         validatedRequest.RequestUris = request.RequestUris;
