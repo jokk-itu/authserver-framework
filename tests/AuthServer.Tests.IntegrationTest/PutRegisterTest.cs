@@ -21,15 +21,16 @@ public class PutRegisterTest : BaseIntegrationTest
     public async Task PutRegister_DefaultValues_ExpectDefaultValuedClient()
     {
         // Arrange
+        const string callbackUri = "https://webapp.authserver.dk/callback";
         var client = await RegisterEndpointBuilder
-            .WithRedirectUris(["https://webapp.authserver.dk/callback"])
+            .WithRedirectUris([callbackUri])
             .WithClientName("webapp")
             .Post();
 
         var arguments = new Dictionary<string, object>
         {
             { Parameter.ClientName, "webapp" },
-            { Parameter.RedirectUris, new[] { "https://webapp.authserver.dk/callback" } }
+            { Parameter.RedirectUris, new[] { client } }
         };
         var request = new HttpRequestMessage(HttpMethod.Put, $"connect/register?client_id={client.ClientId}")
         {
@@ -49,7 +50,7 @@ public class PutRegisterTest : BaseIntegrationTest
 
         Assert.NotNull(registerResponse.RedirectUris);
         Assert.Single(registerResponse.RedirectUris);
-        Assert.Single(registerResponse.RedirectUris, x => x == "https://webapp.authserver.dk/callback");
+        Assert.Single(registerResponse.RedirectUris, x => x == callbackUri);
 
         Assert.Single(registerResponse.GrantTypes);
         Assert.Single(registerResponse.GrantTypes, x => x == GrantTypeConstants.AuthorizationCode);
